@@ -1,0 +1,196 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+const route = useRoute()
+
+const filtroSexo = ref(
+  typeof route.query.sexo === 'string'
+    ? route.query.sexo
+    : 'todos'
+)
+
+// Definimos cada categoría con su nombre visible y el código real que viene de la BD
+const categorias = [
+  { label: 'Todas', value: 'Todas' },
+  { label: 'Cítrico', value: 'C1' },      // Cambia 'C1' si en tu BD el código es diferente
+  { label: 'Floral', value: 'C2' },       // Cambia 'C2' si en tu BD el código es diferente
+  { label: 'Oriental', value: 'C3' },     // Cambia 'C3' si en tu BD el código es diferente
+  { label: 'Amaderado', value: 'C4' },    // Cambia 'C4' si en tu BD el código es diferente
+  { label: 'Dulce', value: 'C5' }         // Cambia 'C5' si en tu BD el código es diferente
+]
+
+const filtroCategoria = ref('Todas')
+
+const { data: productosApi } = await useFetch<any[]>('/api/productos', {
+  watch: [() => route.query.sexo]
+})
+
+const productos = computed(() => {
+  if (!productosApi.value) return []
+  
+  return productosApi.value.map(p => ({
+    nombre: p.nomProducto,
+    precio: p.precio,
+    sexo: p.sexo,
+    categorias: p.categorias ? p.categorias.map((c: any) => c.codCategoria) : []
+  }))
+})
+
+const productosFiltrados = computed(() => {
+  return productos.value.filter(producto => {
+    const coincideSexo =
+      filtroSexo.value === 'todos' ||
+      producto.sexo.toLowerCase() === filtroSexo.value.toLowerCase()
+
+    const coincideCategoria =
+      filtroCategoria.value === 'Todas' ||
+      producto.categorias.includes(filtroCategoria.value)
+
+    return coincideSexo && coincideCategoria
+  })
+})
+</script>
+
+<template>
+  <div>
+    <!-- ENCABEZADO -->
+    <section class="bg-[#F7F5F0] px-6 pb-8 pt-16">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.4em] text-[#92713A]">
+              Lefer's Parfums
+            </p>
+            <h1 class="mt-4 text-4xl font-light text-[#171717] md:text-5xl">
+              Catálogo
+            </h1>
+            <p class="mt-4 max-w-xl text-sm leading-6 text-[#77716A]">
+              Explora nuestra selección de fragancias.
+            </p>
+          </div>
+
+          <!-- SEXO -->
+          <div class="flex border-b border-[#D8D2C8]">
+            <button
+              @click="filtroSexo = 'todos'"
+              :class="[
+                'px-5 pb-3 text-[10px] uppercase tracking-[0.2em] transition',
+                filtroSexo === 'todos'
+                  ? 'border-b border-[#92713A] text-[#171717]'
+                  : 'text-[#918B83] hover:text-[#171717]'
+              ]"
+            >
+              Todos
+            </button>
+            <button
+              @click="filtroSexo = 'hombre'"
+              :class="[
+                'px-5 pb-3 text-[10px] uppercase tracking-[0.2em] transition',
+                filtroSexo === 'hombre'
+                  ? 'border-b border-[#92713A] text-[#171717]'
+                  : 'text-[#918B83] hover:text-[#171717]'
+              ]"
+            >
+              Hombre
+            </button>
+            <button
+              @click="filtroSexo = 'mujer'"
+              :class="[
+                'px-5 pb-3 text-[10px] uppercase tracking-[0.2em] transition',
+                filtroSexo === 'mujer'
+                  ? 'border-b border-[#92713A] text-[#171717]'
+                  : 'text-[#918B83] hover:text-[#171717]'
+              ]"
+            >
+              Mujer
+            </button>
+          </div>
+        </div>
+
+        <!-- CATEGORÍAS -->
+        <div class="mt-12 border-y border-[#E1DCD3] py-5">
+          <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+            <span class="mr-2 text-[9px] uppercase tracking-[0.3em] text-[#92713A]">
+              Familia aromática
+            </span>
+            <button
+              v-for="cat in categorias"
+              :key="cat.value"
+              @click="filtroCategoria = cat.value"
+              :class="[
+                'text-[11px] transition',
+                filtroCategoria === cat.value
+                  ? 'text-[#171717] underline decoration-[#92713A] underline-offset-8'
+                  : 'text-[#8A847C] hover:text-[#171717]'
+              ]"
+            >
+              {{ cat.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white px-6 py-12">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-6 flex items-center justify-between">
+          <p class="text-[10px] uppercase tracking-[0.25em] text-[#918B83]">
+            {{ productosFiltrados.length }} fragancias
+          </p>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#918B83]">
+            Lefer's Parfums
+          </p>
+        </div>
+
+        <div class="border-t border-[#DCD7CF]">
+          <NuxtLink
+            v-for="producto in productosFiltrados"
+            :key="producto.nombre"
+            to="#"
+            class="group grid grid-cols-1 gap-4 border-b border-[#DCD7CF] py-6 transition md:grid-cols-[1fr_1fr_auto] md:items-center"
+          >
+            <!-- NOMBRE -->
+            <div>
+              <p class="text-[16px] text-[#171717]">
+                {{ producto.nombre }}
+              </p>
+              <p class="mt-2 text-[9px] uppercase tracking-[0.18em] text-[#92713A]">
+                {{ producto.sexo }}
+              </p>
+            </div>
+
+            <!-- CATEGORÍAS -->
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="catCod in producto.categorias"
+                :key="catCod"
+                class="text-[10px] text-[#8A847C]"
+              >
+                {{ catCod }}
+              </span>
+            </div>
+
+            <!-- PRECIO -->
+            <div class="flex items-center justify-between gap-8 md:justify-end">
+              <span class="text-sm text-[#171717]">
+                ${{ producto.precio.toLocaleString('es-CL') }}
+              </span>
+              <span class="text-[#92713A] opacity-0 transition group-hover:opacity-100">
+                →
+              </span>
+            </div>
+          </NuxtLink>
+        </div>
+
+        <div
+          v-if="productosFiltrados.length === 0"
+          class="py-20 text-center"
+        >
+          <p class="text-sm text-[#77716A]">
+            No encontramos perfumes con estos filtros.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>

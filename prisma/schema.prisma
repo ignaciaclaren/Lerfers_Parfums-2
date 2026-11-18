@@ -1,0 +1,50 @@
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+}
+
+model Usuario {
+  rutUsuario      String   @id @map("rut_usuario") @db.VarChar(20)
+  passwordHash    String   @map("password_hash") @db.VarChar(255)
+  nombreUsuario   String   @map("nombre_usuario") @db.VarChar(100)
+  telefonoCelular String?  @map("telefono_celular") @db.VarChar(20)
+  email           String?  @db.VarChar(100)
+  tipoUsuario     String   @map("tipo_usuario") @db.VarChar(20)
+
+  @@map("usuario")
+}
+
+model Producto {
+  codProducto String              @id @map("cod_producto") @db.VarChar(20)
+  nomProducto String              @map("nom_producto") @db.VarChar(100)
+  inspiracion String              @db.VarChar(150)
+  precio      Int
+  sexo        String              @db.VarChar(20)
+  activo      Int                 @default(1)
+  categorias  ProductoCategoria[]
+
+  @@map("producto")
+}
+
+model Categoria {
+  codCategoria String              @id @map("cod_categoria") @db.VarChar(20)
+  nomCategoria String              @map("nom_categoria") @db.VarChar(100)
+  productos    ProductoCategoria[]
+
+  @@map("categoria")
+}
+
+model ProductoCategoria {
+  codProducto  String @map("cod_producto") @db.VarChar(20)
+  codCategoria String @map("cod_categoria") @db.VarChar(20)
+
+  producto  Producto  @relation(fields: [codProducto], references: [codProducto], onDelete: Cascade, onUpdate: Restrict)
+  categoria Categoria @relation(fields: [codCategoria], references: [codCategoria], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([codProducto, codCategoria])
+  @@map("producto_categoria")
+}
