@@ -44,6 +44,8 @@ const manejarRegistro = async () => {
 
     <div class="w-full max-w-lg">
 
+      <BotonVolver texto="Volver al inicio" />
+
       <div class="mb-10 text-center">
 
         <p class="mb-3 text-xs uppercase tracking-[0.3em] text-amber-700">

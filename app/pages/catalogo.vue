@@ -58,6 +58,7 @@ const productosFiltrados = computed(() => {
       <div class="mx-auto max-w-7xl">
         <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
+            <BotonVolver texto="Volver al inicio" />
             <p class="text-[10px] uppercase tracking-[0.4em] text-[#92713A]">
               Lefer's Parfums
             </p>

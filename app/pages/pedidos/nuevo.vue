@@ -4,6 +4,8 @@
 
     <div class="mx-auto max-w-4xl">
 
+      <BotonVolver texto="Volver al catálogo" ruta-fallback="/catalogo" />
+
       <div class="mb-12">
 
         <p class="text-xs uppercase tracking-[0.4em] text-amber-700">

@@ -70,6 +70,8 @@ const handleLogin = async () => {
 
         <div class="w-full max-w-md">
 
+          <BotonVolver texto="Volver al inicio" />
+
           <!-- Logo móvil -->
           <div class="mb-12 text-center lg:hidden">
             <p class="text-xs uppercase tracking-[0.4em] text-amber-700">
