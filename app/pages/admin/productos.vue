@@ -224,7 +224,7 @@ async function activarProducto(producto: Producto) {
 
 <template>
 
-  <div class="space-y-8">
+  <div class="mx-auto max-w-6xl space-y-10">
 
     <!-- ENCABEZADO -->
 

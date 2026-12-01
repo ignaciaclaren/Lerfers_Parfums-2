@@ -9,7 +9,7 @@ definePageMeta({
 
 <template>
 
-  <div class="p-6 md:p-10">
+  <div class="mx-auto max-w-6xl">
 
     <div class="mb-10">
 
@@ -131,26 +131,6 @@ definePageMeta({
 
           <p class="mt-3 text-xs text-[#8A847C]">
             Gestionar el catálogo.
-          </p>
-
-          <span class="mt-6 block text-[10px] uppercase tracking-[0.15em] text-[#92713A]">
-            Administrar →
-          </span>
-
-        </NuxtLink>
-
-
-        <NuxtLink
-          to="/admin/tandas"
-          class="group bg-white p-6 ring-1 ring-[#E5E1D8] transition hover:ring-[#92713A]"
-        >
-
-          <p class="text-sm">
-            Tandas
-          </p>
-
-          <p class="mt-3 text-xs text-[#8A847C]">
-            Gestionar compras al proveedor.
           </p>
 
           <span class="mt-6 block text-[10px] uppercase tracking-[0.15em] text-[#92713A]">

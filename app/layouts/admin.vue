@@ -59,14 +59,6 @@
             Productos
           </NuxtLink>
 
-
-          <NuxtLink
-            to="/admin/tandas"
-            class="mb-1 block px-3 py-3 text-sm text-[#AAA69F] transition hover:bg-[#222222] hover:text-white"
-          >
-            Tandas
-          </NuxtLink>
-
         </nav>
 
       </aside>
@@ -92,7 +84,7 @@
         </header>
 
 
-        <main>
+        <main class="px-6 py-8 md:px-12 md:py-12">
           <slot />
         </main>
 
