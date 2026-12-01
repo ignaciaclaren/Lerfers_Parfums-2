@@ -158,7 +158,7 @@ const manejarRegistro = async () => {
           :disabled="cargando"
           class="w-full bg-zinc-950 px-6 py-4 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-amber-800 disabled:opacity-50"
         >
-          {{ cargando ? 'Creando cuenta...' : 'Crear cuenta' }}
+          {{ cargando ? 'Registrando...' : 'Registrarse' }}
         </button>
 
       </form>

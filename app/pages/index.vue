@@ -34,7 +34,7 @@
               to="/registro"
               class="inline-flex items-center justify-center border border-zinc-700 px-7 py-4 text-xs font-medium uppercase tracking-[0.2em] text-white transition hover:border-amber-700 hover:text-amber-500"
             >
-              Crear cuenta
+              Registrarse
             </NuxtLink>
 
           </div>
