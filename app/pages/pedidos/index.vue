@@ -1,172 +1,163 @@
+<script setup lang="ts">
+
+interface Pedido {
+  numero: string
+  fechaRealizado: string
+  fechaEntrega: string
+  estado: 'pendiente' | 'en proceso' | 'entregado'
+  total: number
+}
+
+// DATOS MOCK — solo front-end. El siguiente paso es conectar la API real de pedidos.
+// PED-1057 coincide con el detalle de /pedidos/[id] (total $52.970).
+const pedidos: Pedido[] = [
+  {
+    numero: 'PED-1042',
+    fechaRealizado: '02 de noviembre de 2026',
+    fechaEntrega: '09 de noviembre de 2026',
+    estado: 'entregado',
+    total: 35980
+  },
+  {
+    numero: 'PED-1057',
+    fechaRealizado: '09 de noviembre de 2026',
+    fechaEntrega: '16 de noviembre de 2026',
+    estado: 'entregado',
+    total: 52970
+  },
+  {
+    numero: 'PED-1063',
+    fechaRealizado: '15 de noviembre de 2026',
+    fechaEntrega: '30 de noviembre de 2026',
+    estado: 'en proceso',
+    total: 17990
+  },
+  {
+    numero: 'PED-1071',
+    fechaRealizado: '21 de noviembre de 2026',
+    fechaEntrega: '05 de diciembre de 2026',
+    estado: 'pendiente',
+    total: 43980
+  }
+]
+
+const clasesEstado: Record<Pedido['estado'], string> = {
+  pendiente: 'bg-zinc-100 text-zinc-600',
+  'en proceso': 'bg-amber-50 text-amber-700',
+  entregado: 'bg-green-50 text-green-700'
+}
+
+const etiquetaEstado: Record<Pedido['estado'], string> = {
+  pendiente: 'Pendiente',
+  'en proceso': 'En proceso',
+  entregado: 'Entregado'
+}
+
+</script>
+
+
 <template>
 
-  <div>
+  <div class="bg-[#f8f6f1] px-6 py-20">
 
-    <!-- HERO -->
+    <div class="mx-auto max-w-4xl">
 
-    <section class="bg-[#171717]">
+      <!-- ENCABEZADO -->
 
-      <div class="mx-auto flex min-h-[650px] max-w-7xl items-center px-6">
+      <div class="mb-12">
 
-        <div class="max-w-2xl">
-
-          <p class="text-[10px] uppercase tracking-[0.5em] text-[#B89A62]">
-            LEFER'S PARFUMS
-          </p>
-
-          <h1 class="mt-7 text-5xl font-light leading-[1.1] tracking-tight text-white md:text-7xl">
-            Una fragancia
-            <span class="block text-[#BDB9B0]">
-              que hable de ti.
-            </span>
-          </h1>
-
-          <p class="mt-8 max-w-lg text-sm leading-7 text-[#AAA69F]">
-            Descubre nuestra selección de perfumes y encuentra
-            una fragancia que acompañe tu estilo.
-          </p>
-
-          <div class="mt-10 flex gap-4">
-
-            <NuxtLink
-              to="/catalogo"
-              class="bg-white px-7 py-4 text-[10px] uppercase tracking-[0.2em] text-[#171717] transition hover:bg-[#B89A62] hover:text-white"
-            >
-              Ver catálogo
-            </NuxtLink>
-
-            <NuxtLink
-              to="/registro"
-              class="border border-[#66615A] px-7 py-4 text-[10px] uppercase tracking-[0.2em] text-white transition hover:border-white"
-            >
-              Crear cuenta
-            </NuxtLink>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- COLECCIONES -->
-
-    <section class="bg-[#F7F5F0] px-6 py-24">
-
-      <div class="mx-auto max-w-7xl">
-
-        <div class="mb-14">
-
-          <p class="text-[10px] uppercase tracking-[0.4em] text-[#92713A]">
-            Colecciones
-          </p>
-
-          <h2 class="mt-4 text-4xl font-light text-[#171717]">
-            Encuentra tu fragancia
-          </h2>
-
-        </div>
-
-
-        <div class="grid md:grid-cols-2">
-
-          <!-- HOMBRE -->
-
-          <NuxtLink
-            to="/catalogo?sexo=hombre"
-            class="group flex min-h-[400px] items-end bg-[#202020] p-10 transition hover:bg-[#282828]"
-          >
-
-            <div>
-
-              <p class="text-[10px] uppercase tracking-[0.35em] text-[#B89A62]">
-                Colección
-              </p>
-
-              <h3 class="mt-4 text-4xl font-light text-white">
-                Hombre
-              </h3>
-
-              <p class="mt-5 max-w-sm text-sm leading-6 text-[#A8A39A]">
-                Fragancias intensas, elegantes y sofisticadas.
-              </p>
-
-              <div class="mt-8 text-[10px] uppercase tracking-[0.2em] text-white">
-                Explorar →
-              </div>
-
-            </div>
-
-          </NuxtLink>
-
-
-          <!-- MUJER -->
-
-          <NuxtLink
-            to="/catalogo?sexo=mujer"
-            class="group flex min-h-[400px] items-end bg-[#E8E0D5] p-10 transition hover:bg-[#DDD3C5]"
-          >
-
-            <div>
-
-              <p class="text-[10px] uppercase tracking-[0.35em] text-[#92713A]">
-                Colección
-              </p>
-
-              <h3 class="mt-4 text-4xl font-light text-[#171717]">
-                Mujer
-              </h3>
-
-              <p class="mt-5 max-w-sm text-sm leading-6 text-[#5F5951]">
-                Fragancias delicadas, elegantes y memorables.
-              </p>
-
-              <div class="mt-8 text-[10px] uppercase tracking-[0.2em] text-[#171717]">
-                Explorar →
-              </div>
-
-            </div>
-
-          </NuxtLink>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- TEXTO FINAL -->
-
-    <section class="bg-white px-6 py-28">
-
-      <div class="mx-auto max-w-2xl text-center">
-
-        <p class="text-[10px] uppercase tracking-[0.4em] text-[#92713A]">
-          Lefer's Parfums
+        <p class="text-xs uppercase tracking-[0.4em] text-amber-700">
+          Tus compras
         </p>
 
-        <h2 class="mt-5 text-4xl font-light">
-          Descubre tu próximo aroma.
-        </h2>
+        <h1 class="mt-3 text-4xl font-light">
+          Mis pedidos
+        </h1>
 
-        <p class="mt-6 text-sm leading-7 text-[#77716A]">
-          Explora nuestras familias aromáticas y encuentra
-          una fragancia para cada ocasión.
+        <p class="mt-4 text-sm text-zinc-500">
+          Seguimiento del estado de tus compras.
+        </p>
+
+      </div>
+
+
+      <!-- SIN PEDIDOS: listo para cuando se conecte la API real -->
+
+      <div
+        v-if="pedidos.length === 0"
+        class="bg-white px-8 py-12 text-center ring-1 ring-zinc-200"
+      >
+
+        <p class="text-sm text-zinc-500">
+          Aún no tienes pedidos
         </p>
 
         <NuxtLink
           to="/catalogo"
-          class="mt-8 inline-block border-b border-[#92713A] pb-2 text-[10px] uppercase tracking-[0.2em] text-[#171717]"
+          class="mt-4 inline-block border-b border-amber-700 pb-1 text-xs uppercase tracking-[0.2em] transition hover:text-amber-700"
         >
-          Ver catálogo
+          Explorar catálogo
         </NuxtLink>
 
       </div>
 
-    </section>
+
+      <!-- LISTA DE PEDIDOS -->
+
+      <div
+        v-else
+        class="space-y-4"
+      >
+
+        <NuxtLink
+          v-for="pedido in pedidos"
+          :key="pedido.numero"
+          :to="`/pedidos/${pedido.numero}`"
+          class="block bg-white p-8 ring-1 ring-zinc-200 transition hover:ring-amber-700"
+        >
+
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+
+            <div>
+
+              <p class="text-sm">
+                #{{ pedido.numero }}
+              </p>
+
+              <p class="mt-1 text-xs text-zinc-500">
+                Realizado el {{ pedido.fechaRealizado }}
+              </p>
+
+              <p class="mt-0.5 text-xs text-zinc-500">
+                Entrega estimada: {{ pedido.fechaEntrega }}
+              </p>
+
+            </div>
+
+            <div class="flex items-center justify-between gap-6 md:justify-end">
+
+              <span
+                :class="[
+                  'inline-flex px-3 py-1 rounded-full text-xs font-semibold',
+                  clasesEstado[pedido.estado]
+                ]"
+              >
+                {{ etiquetaEstado[pedido.estado] }}
+              </span>
+
+              <p class="text-sm">
+                ${{ pedido.total.toLocaleString('es-CL') }}
+              </p>
+
+            </div>
+
+          </div>
+
+        </NuxtLink>
+
+      </div>
+
+    </div>
 
   </div>
 
