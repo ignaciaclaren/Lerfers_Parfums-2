@@ -1,3 +1,8 @@
+<script setup lang="ts">
+// Carrito compartido (composable): unidades totales para el badge
+const { cantidadTotal } = useCarrito()
+</script>
+
 <template>
   <header class="border-b border-zinc-200 bg-white">
     <nav class="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
@@ -46,6 +51,34 @@
 
       <!-- ACCIONES -->
       <div class="flex items-center gap-3">
+
+        <!-- CARRITO: solo el icono con el número de productos -->
+        <div class="relative p-2 text-zinc-600">
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <!-- canasta y mango -->
+            <path d="M3 4h2.5l2 11.5h10l1.5-7.5H6.2" />
+            <!-- ruedas -->
+            <circle cx="10.5" cy="19" r="1.4" />
+            <circle cx="16.5" cy="19" r="1.4" />
+          </svg>
+
+          <!-- Badge: unidades totales; oculto si el carrito está vacío -->
+          <span
+            v-if="cantidadTotal > 0"
+            class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-700 px-1 text-[9px] font-semibold leading-none text-white"
+          >
+            {{ cantidadTotal }}
+          </span>
+        </div>
 
         <NuxtLink
           to="/login"

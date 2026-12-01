@@ -30,15 +30,6 @@
 
           <div class="mt-10 flex flex-wrap gap-4">
 
-            <!-- Esto visualmente es un botón,
-                 pero semánticamente es un enlace -->
-            <NuxtLink
-              to="/catalogo"
-              class="inline-flex items-center justify-center bg-white px-7 py-4 text-xs font-medium uppercase tracking-[0.2em] text-zinc-950 transition hover:bg-amber-700 hover:text-white"
-            >
-              Ver catálogo
-            </NuxtLink>
-
             <NuxtLink
               to="/registro"
               class="inline-flex items-center justify-center border border-zinc-700 px-7 py-4 text-xs font-medium uppercase tracking-[0.2em] text-white transition hover:border-amber-700 hover:text-amber-500"

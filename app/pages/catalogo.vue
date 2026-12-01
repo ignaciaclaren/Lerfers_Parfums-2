@@ -21,6 +21,12 @@ const categorias = [
 
 const filtroCategoria = ref('Todas')
 
+// Búsqueda por nombre (la misma barra del panel de administración)
+const busqueda = ref('')
+
+// Carrito compartido entre páginas (composable del PASO 1)
+const { agregar } = useCarrito()
+
 const { data: productosApi } = await useFetch<any[]>('/api/productos', {
   watch: [() => route.query.sexo]
 })
@@ -29,6 +35,7 @@ const productos = computed(() => {
   if (!productosApi.value) return []
   
   return productosApi.value.map(p => ({
+    codProducto: p.codProducto,
     nombre: p.nomProducto,
     precio: p.precio,
     sexo: p.sexo,
@@ -46,7 +53,10 @@ const productosFiltrados = computed(() => {
       filtroCategoria.value === 'Todas' ||
       producto.categorias.includes(filtroCategoria.value)
 
-    return coincideSexo && coincideCategoria
+    const coincideBusqueda =
+      producto.nombre.toLowerCase().includes(busqueda.value.toLowerCase())
+
+    return coincideSexo && coincideCategoria && coincideBusqueda
   })
 })
 </script>
@@ -127,6 +137,14 @@ const productosFiltrados = computed(() => {
             >
               {{ cat.label }}
             </button>
+
+            <!-- BUSCADOR (la misma barra del panel de administración) -->
+            <input
+              v-model="busqueda"
+              type="text"
+              placeholder="Buscar producto..."
+              class="ml-auto w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#A08B63] sm:w-64"
+            />
           </div>
         </div>
       </div>
@@ -144,10 +162,9 @@ const productosFiltrados = computed(() => {
         </div>
 
         <div class="border-t border-[#DCD7CF]">
-          <NuxtLink
+          <div
             v-for="producto in productosFiltrados"
             :key="producto.nombre"
-            to="#"
             class="group grid grid-cols-1 gap-4 border-b border-[#DCD7CF] py-6 transition md:grid-cols-[1fr_1fr_auto] md:items-center"
           >
             <!-- NOMBRE -->
@@ -176,11 +193,15 @@ const productosFiltrados = computed(() => {
               <span class="text-sm text-[#171717]">
                 ${{ producto.precio.toLocaleString('es-CL') }}
               </span>
-              <span class="text-[#92713A] opacity-0 transition group-hover:opacity-100">
-                →
-              </span>
+              <button
+                type="button"
+                class="border border-[#171717] px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#171717] opacity-0 transition group-hover:opacity-100 hover:border-[#92713A] hover:text-[#92713A]"
+                @click="agregar(producto)"
+              >
+                Agregar
+              </button>
             </div>
-          </NuxtLink>
+          </div>
         </div>
 
         <div
