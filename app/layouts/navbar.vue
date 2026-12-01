@@ -1,6 +1,10 @@
 <script setup lang="ts">
 // Carrito compartido (composable): unidades totales para el badge
 const { cantidadTotal } = useCarrito()
+
+// Sesión actual del usuario (nuxt-auth-utils): loggedIn y user son reactivos
+// y se comparten en toda la app, igual que en el middleware auth.
+const { loggedIn, user } = useUserSession()
 </script>
 
 <template>
@@ -39,7 +43,9 @@ const { cantidadTotal } = useCarrito()
           Catálogo
         </NuxtLink>
 
+        <!-- Oculto para el admin: los pedidos son de los clientes -->
         <NuxtLink
+          v-if="user?.tipo !== 'admin'"
           to="/pedidos"
           class="text-xs uppercase tracking-[0.15em] text-zinc-600 transition hover:text-amber-700"
         >
@@ -52,8 +58,14 @@ const { cantidadTotal } = useCarrito()
       <!-- ACCIONES -->
       <div class="flex items-center gap-3">
 
-        <!-- CARRITO: solo el icono con el número de productos -->
-        <div class="relative p-2 text-zinc-600">
+        <!-- CARRITO: lleva al pedido; icono con el número de productos.
+             Oculto para el admin: el flujo de compra es de los clientes. -->
+        <NuxtLink
+          v-if="user?.tipo !== 'admin'"
+          to="/pedidos/nuevo"
+          class="relative block p-2 text-zinc-600 transition hover:text-amber-700"
+          aria-label="Ver mi pedido"
+        >
           <svg
             class="h-5 w-5"
             viewBox="0 0 24 24"
@@ -78,21 +90,53 @@ const { cantidadTotal } = useCarrito()
           >
             {{ cantidadTotal }}
           </span>
-        </div>
-
-        <NuxtLink
-          to="/login"
-          class="hidden px-4 py-2 text-xs uppercase tracking-[0.15em] text-zinc-700 transition hover:text-amber-700 sm:block"
-        >
-          Iniciar sesión
         </NuxtLink>
 
-        <NuxtLink
-          to="/registro"
-          class="border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-white transition hover:border-amber-700 hover:bg-amber-700"
-        >
-          Registrarse
-        </NuxtLink>
+        <!-- SIN SESIÓN: botones originales -->
+        <template v-if="!loggedIn">
+
+          <NuxtLink
+            to="/login"
+            class="hidden px-4 py-2 text-xs uppercase tracking-[0.15em] text-zinc-700 transition hover:text-amber-700 sm:block"
+          >
+            Iniciar sesión
+          </NuxtLink>
+
+          <NuxtLink
+            to="/registro"
+            class="border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-white transition hover:border-amber-700 hover:bg-amber-700"
+          >
+            Registrarse
+          </NuxtLink>
+
+        </template>
+
+        <!-- CON SESIÓN: nombre del usuario + acceso según su rol -->
+        <template v-else>
+
+          <span class="hidden px-4 py-2 text-xs text-zinc-600 sm:block">
+            {{ user?.nombre }}
+          </span>
+
+          <!-- ADMIN: acceso al panel de administración -->
+          <NuxtLink
+            v-if="user?.tipo === 'admin'"
+            to="/admin"
+            class="border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-white transition hover:border-amber-700 hover:bg-amber-700"
+          >
+            Panel de administración
+          </NuxtLink>
+
+          <!-- CLIENTE: acceso a sus pedidos -->
+          <NuxtLink
+            v-else
+            to="/pedidos"
+            class="border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-white transition hover:border-amber-700 hover:bg-amber-700"
+          >
+            Mis pedidos
+          </NuxtLink>
+
+        </template>
 
       </div>
 
