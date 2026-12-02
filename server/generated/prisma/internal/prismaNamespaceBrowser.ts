@@ -54,7 +54,10 @@ export const ModelName = {
   Usuario: 'Usuario',
   Producto: 'Producto',
   Categoria: 'Categoria',
-  ProductoCategoria: 'ProductoCategoria'
+  ProductoCategoria: 'ProductoCategoria',
+  Pedido: 'Pedido',
+  ProductoPedido: 'ProductoPedido',
+  Pago: 'Pago'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -113,6 +116,45 @@ export const ProductoCategoriaScalarFieldEnum = {
 export type ProductoCategoriaScalarFieldEnum = (typeof ProductoCategoriaScalarFieldEnum)[keyof typeof ProductoCategoriaScalarFieldEnum]
 
 
+export const PedidoScalarFieldEnum = {
+  codPedido: 'codPedido',
+  rutUsuario: 'rutUsuario',
+  fechaInicio: 'fechaInicio',
+  fechaPedido: 'fechaPedido',
+  fechaEstimadaEntrega: 'fechaEstimadaEntrega',
+  fechaEntregaReal: 'fechaEntregaReal',
+  estado: 'estado',
+  comentario: 'comentario',
+  totalCobrado: 'totalCobrado',
+  origenPedido: 'origenPedido'
+} as const
+
+export type PedidoScalarFieldEnum = (typeof PedidoScalarFieldEnum)[keyof typeof PedidoScalarFieldEnum]
+
+
+export const ProductoPedidoScalarFieldEnum = {
+  codPedido: 'codPedido',
+  codProducto: 'codProducto',
+  cantidad: 'cantidad',
+  precioUnitario: 'precioUnitario'
+} as const
+
+export type ProductoPedidoScalarFieldEnum = (typeof ProductoPedidoScalarFieldEnum)[keyof typeof ProductoPedidoScalarFieldEnum]
+
+
+export const PagoScalarFieldEnum = {
+  codPago: 'codPago',
+  codPedido: 'codPedido',
+  monto: 'monto',
+  fechaPago: 'fechaPago',
+  metodoPago: 'metodoPago',
+  estado: 'estado',
+  urlComprobante: 'urlComprobante'
+} as const
+
+export type PagoScalarFieldEnum = (typeof PagoScalarFieldEnum)[keyof typeof PagoScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -165,4 +207,28 @@ export const ProductoCategoriaOrderByRelevanceFieldEnum = {
 } as const
 
 export type ProductoCategoriaOrderByRelevanceFieldEnum = (typeof ProductoCategoriaOrderByRelevanceFieldEnum)[keyof typeof ProductoCategoriaOrderByRelevanceFieldEnum]
+
+
+export const PedidoOrderByRelevanceFieldEnum = {
+  rutUsuario: 'rutUsuario',
+  comentario: 'comentario',
+  origenPedido: 'origenPedido'
+} as const
+
+export type PedidoOrderByRelevanceFieldEnum = (typeof PedidoOrderByRelevanceFieldEnum)[keyof typeof PedidoOrderByRelevanceFieldEnum]
+
+
+export const ProductoPedidoOrderByRelevanceFieldEnum = {
+  codProducto: 'codProducto'
+} as const
+
+export type ProductoPedidoOrderByRelevanceFieldEnum = (typeof ProductoPedidoOrderByRelevanceFieldEnum)[keyof typeof ProductoPedidoOrderByRelevanceFieldEnum]
+
+
+export const PagoOrderByRelevanceFieldEnum = {
+  metodoPago: 'metodoPago',
+  urlComprobante: 'urlComprobante'
+} as const
+
+export type PagoOrderByRelevanceFieldEnum = (typeof PagoOrderByRelevanceFieldEnum)[keyof typeof PagoOrderByRelevanceFieldEnum]
 

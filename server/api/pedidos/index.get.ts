@@ -10,11 +10,12 @@ const formatearFecha = (fecha: Date | null) => {
 }
 
 export default defineEventHandler(async (event) => {
-  const query = getQuery(event)
-  const rut = query.rut as string
+  // El RUT sale de la sesión del servidor: nadie puede pedir los pedidos de otro usuario
+  const session = await getUserSession(event)
+  const rut = session?.user?.rut as string | undefined
 
   if (!rut) {
-    throw createError({ statusCode: 400, statusMessage: 'RUT de usuario requerido' })
+    throw createError({ statusCode: 401, statusMessage: 'No autorizado' })
   }
 
   const pedidosDb = await prisma.pedido.findMany({

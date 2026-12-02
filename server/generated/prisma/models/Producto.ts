@@ -229,6 +229,7 @@ export type ProductoWhereInput = {
   sexo?: Prisma.StringFilter<"Producto"> | string
   activo?: Prisma.IntFilter<"Producto"> | number
   categorias?: Prisma.ProductoCategoriaListRelationFilter
+  pedidos?: Prisma.ProductoPedidoListRelationFilter
 }
 
 export type ProductoOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type ProductoOrderByWithRelationInput = {
   sexo?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   categorias?: Prisma.ProductoCategoriaOrderByRelationAggregateInput
+  pedidos?: Prisma.ProductoPedidoOrderByRelationAggregateInput
   _relevance?: Prisma.ProductoOrderByRelevanceInput
 }
 
@@ -253,6 +255,7 @@ export type ProductoWhereUniqueInput = Prisma.AtLeast<{
   sexo?: Prisma.StringFilter<"Producto"> | string
   activo?: Prisma.IntFilter<"Producto"> | number
   categorias?: Prisma.ProductoCategoriaListRelationFilter
+  pedidos?: Prisma.ProductoPedidoListRelationFilter
 }, "codProducto">
 
 export type ProductoOrderByWithAggregationInput = {
@@ -289,6 +292,7 @@ export type ProductoCreateInput = {
   sexo: string
   activo?: number
   categorias?: Prisma.ProductoCategoriaCreateNestedManyWithoutProductoInput
+  pedidos?: Prisma.ProductoPedidoCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUncheckedCreateInput = {
@@ -299,6 +303,7 @@ export type ProductoUncheckedCreateInput = {
   sexo: string
   activo?: number
   categorias?: Prisma.ProductoCategoriaUncheckedCreateNestedManyWithoutProductoInput
+  pedidos?: Prisma.ProductoPedidoUncheckedCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUpdateInput = {
@@ -309,6 +314,7 @@ export type ProductoUpdateInput = {
   sexo?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.IntFieldUpdateOperationsInput | number
   categorias?: Prisma.ProductoCategoriaUpdateManyWithoutProductoNestedInput
+  pedidos?: Prisma.ProductoPedidoUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateInput = {
@@ -319,6 +325,7 @@ export type ProductoUncheckedUpdateInput = {
   sexo?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.IntFieldUpdateOperationsInput | number
   categorias?: Prisma.ProductoCategoriaUncheckedUpdateManyWithoutProductoNestedInput
+  pedidos?: Prisma.ProductoPedidoUncheckedUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoCreateManyInput = {
@@ -418,6 +425,20 @@ export type ProductoUpdateOneRequiredWithoutCategoriasNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductoUpdateToOneWithWhereWithoutCategoriasInput, Prisma.ProductoUpdateWithoutCategoriasInput>, Prisma.ProductoUncheckedUpdateWithoutCategoriasInput>
 }
 
+export type ProductoCreateNestedOneWithoutPedidosInput = {
+  create?: Prisma.XOR<Prisma.ProductoCreateWithoutPedidosInput, Prisma.ProductoUncheckedCreateWithoutPedidosInput>
+  connectOrCreate?: Prisma.ProductoCreateOrConnectWithoutPedidosInput
+  connect?: Prisma.ProductoWhereUniqueInput
+}
+
+export type ProductoUpdateOneRequiredWithoutPedidosNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductoCreateWithoutPedidosInput, Prisma.ProductoUncheckedCreateWithoutPedidosInput>
+  connectOrCreate?: Prisma.ProductoCreateOrConnectWithoutPedidosInput
+  upsert?: Prisma.ProductoUpsertWithoutPedidosInput
+  connect?: Prisma.ProductoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductoUpdateToOneWithWhereWithoutPedidosInput, Prisma.ProductoUpdateWithoutPedidosInput>, Prisma.ProductoUncheckedUpdateWithoutPedidosInput>
+}
+
 export type ProductoCreateWithoutCategoriasInput = {
   codProducto: string
   nomProducto: string
@@ -425,6 +446,7 @@ export type ProductoCreateWithoutCategoriasInput = {
   precio: number
   sexo: string
   activo?: number
+  pedidos?: Prisma.ProductoPedidoCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUncheckedCreateWithoutCategoriasInput = {
@@ -434,6 +456,7 @@ export type ProductoUncheckedCreateWithoutCategoriasInput = {
   precio: number
   sexo: string
   activo?: number
+  pedidos?: Prisma.ProductoPedidoUncheckedCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoCreateOrConnectWithoutCategoriasInput = {
@@ -459,6 +482,7 @@ export type ProductoUpdateWithoutCategoriasInput = {
   precio?: Prisma.IntFieldUpdateOperationsInput | number
   sexo?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.IntFieldUpdateOperationsInput | number
+  pedidos?: Prisma.ProductoPedidoUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateWithoutCategoriasInput = {
@@ -468,6 +492,63 @@ export type ProductoUncheckedUpdateWithoutCategoriasInput = {
   precio?: Prisma.IntFieldUpdateOperationsInput | number
   sexo?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.IntFieldUpdateOperationsInput | number
+  pedidos?: Prisma.ProductoPedidoUncheckedUpdateManyWithoutProductoNestedInput
+}
+
+export type ProductoCreateWithoutPedidosInput = {
+  codProducto: string
+  nomProducto: string
+  inspiracion: string
+  precio: number
+  sexo: string
+  activo?: number
+  categorias?: Prisma.ProductoCategoriaCreateNestedManyWithoutProductoInput
+}
+
+export type ProductoUncheckedCreateWithoutPedidosInput = {
+  codProducto: string
+  nomProducto: string
+  inspiracion: string
+  precio: number
+  sexo: string
+  activo?: number
+  categorias?: Prisma.ProductoCategoriaUncheckedCreateNestedManyWithoutProductoInput
+}
+
+export type ProductoCreateOrConnectWithoutPedidosInput = {
+  where: Prisma.ProductoWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductoCreateWithoutPedidosInput, Prisma.ProductoUncheckedCreateWithoutPedidosInput>
+}
+
+export type ProductoUpsertWithoutPedidosInput = {
+  update: Prisma.XOR<Prisma.ProductoUpdateWithoutPedidosInput, Prisma.ProductoUncheckedUpdateWithoutPedidosInput>
+  create: Prisma.XOR<Prisma.ProductoCreateWithoutPedidosInput, Prisma.ProductoUncheckedCreateWithoutPedidosInput>
+  where?: Prisma.ProductoWhereInput
+}
+
+export type ProductoUpdateToOneWithWhereWithoutPedidosInput = {
+  where?: Prisma.ProductoWhereInput
+  data: Prisma.XOR<Prisma.ProductoUpdateWithoutPedidosInput, Prisma.ProductoUncheckedUpdateWithoutPedidosInput>
+}
+
+export type ProductoUpdateWithoutPedidosInput = {
+  codProducto?: Prisma.StringFieldUpdateOperationsInput | string
+  nomProducto?: Prisma.StringFieldUpdateOperationsInput | string
+  inspiracion?: Prisma.StringFieldUpdateOperationsInput | string
+  precio?: Prisma.IntFieldUpdateOperationsInput | number
+  sexo?: Prisma.StringFieldUpdateOperationsInput | string
+  activo?: Prisma.IntFieldUpdateOperationsInput | number
+  categorias?: Prisma.ProductoCategoriaUpdateManyWithoutProductoNestedInput
+}
+
+export type ProductoUncheckedUpdateWithoutPedidosInput = {
+  codProducto?: Prisma.StringFieldUpdateOperationsInput | string
+  nomProducto?: Prisma.StringFieldUpdateOperationsInput | string
+  inspiracion?: Prisma.StringFieldUpdateOperationsInput | string
+  precio?: Prisma.IntFieldUpdateOperationsInput | number
+  sexo?: Prisma.StringFieldUpdateOperationsInput | string
+  activo?: Prisma.IntFieldUpdateOperationsInput | number
+  categorias?: Prisma.ProductoCategoriaUncheckedUpdateManyWithoutProductoNestedInput
 }
 
 
@@ -477,10 +558,12 @@ export type ProductoUncheckedUpdateWithoutCategoriasInput = {
 
 export type ProductoCountOutputType = {
   categorias: number
+  pedidos: number
 }
 
 export type ProductoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categorias?: boolean | ProductoCountOutputTypeCountCategoriasArgs
+  pedidos?: boolean | ProductoCountOutputTypeCountPedidosArgs
 }
 
 /**
@@ -500,6 +583,13 @@ export type ProductoCountOutputTypeCountCategoriasArgs<ExtArgs extends runtime.T
   where?: Prisma.ProductoCategoriaWhereInput
 }
 
+/**
+ * ProductoCountOutputType without action
+ */
+export type ProductoCountOutputTypeCountPedidosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductoPedidoWhereInput
+}
+
 
 export type ProductoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   codProducto?: boolean
@@ -509,6 +599,7 @@ export type ProductoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   sexo?: boolean
   activo?: boolean
   categorias?: boolean | Prisma.Producto$categoriasArgs<ExtArgs>
+  pedidos?: boolean | Prisma.Producto$pedidosArgs<ExtArgs>
   _count?: boolean | Prisma.ProductoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["producto"]>
 
@@ -526,6 +617,7 @@ export type ProductoSelectScalar = {
 export type ProductoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"codProducto" | "nomProducto" | "inspiracion" | "precio" | "sexo" | "activo", ExtArgs["result"]["producto"]>
 export type ProductoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categorias?: boolean | Prisma.Producto$categoriasArgs<ExtArgs>
+  pedidos?: boolean | Prisma.Producto$pedidosArgs<ExtArgs>
   _count?: boolean | Prisma.ProductoCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -533,6 +625,7 @@ export type $ProductoPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "Producto"
   objects: {
     categorias: Prisma.$ProductoCategoriaPayload<ExtArgs>[]
+    pedidos: Prisma.$ProductoPedidoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     codProducto: string
@@ -882,6 +975,7 @@ readonly fields: ProductoFieldRefs;
 export interface Prisma__ProductoClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   categorias<T extends Prisma.Producto$categoriasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Producto$categoriasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductoCategoriaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pedidos<T extends Prisma.Producto$pedidosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Producto$pedidosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductoPedidoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1286,6 +1380,30 @@ export type Producto$categoriasArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ProductoCategoriaScalarFieldEnum | Prisma.ProductoCategoriaScalarFieldEnum[]
+}
+
+/**
+ * Producto.pedidos
+ */
+export type Producto$pedidosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductoPedido
+   */
+  select?: Prisma.ProductoPedidoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductoPedido
+   */
+  omit?: Prisma.ProductoPedidoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductoPedidoInclude<ExtArgs> | null
+  where?: Prisma.ProductoPedidoWhereInput
+  orderBy?: Prisma.ProductoPedidoOrderByWithRelationInput | Prisma.ProductoPedidoOrderByWithRelationInput[]
+  cursor?: Prisma.ProductoPedidoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductoPedidoScalarFieldEnum | Prisma.ProductoPedidoScalarFieldEnum[]
 }
 
 /**

@@ -37,3 +37,18 @@ export type Categoria = Prisma.CategoriaModel
  * 
  */
 export type ProductoCategoria = Prisma.ProductoCategoriaModel
+/**
+ * Model Pedido
+ * 
+ */
+export type Pedido = Prisma.PedidoModel
+/**
+ * Model ProductoPedido
+ * 
+ */
+export type ProductoPedido = Prisma.ProductoPedidoModel
+/**
+ * Model Pago
+ * 
+ */
+export type Pago = Prisma.PagoModel

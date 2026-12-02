@@ -7,12 +7,12 @@ interface Pedido {
   total: number
 }
 
-// RUT de prueba temporal. Cuando integres el login, aquí irá el RUT del usuario autenticado.
-const rutUsuario = '12345678-9' 
+// RUT real del usuario con sesión iniciada (desde la sesión del servidor, como en el navbar)
+const { user } = useUserSession()
+const rutUsuario = computed(() => (user.value as any)?.rut)
 
-// Conexión real a la base de datos a través del endpoint
+// La API ahora toma el RUT de la sesión en el servidor; ya no se envía por query
 const { data: pedidos, pending } = await useFetch<Pedido[]>('/api/pedidos', {
-  query: { rut: rutUsuario },
   default: () => []
 })
 

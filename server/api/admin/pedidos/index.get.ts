@@ -10,13 +10,14 @@ const formatearFecha = (fecha: Date | null) => {
 }
 
 export default defineEventHandler(async (event) => {
-  
-  const rutLogueado = getHeader(event, 'x-usuario-rut')
+  // Autorización: la identidad sale de la sesión del servidor, no de un header del cliente
+  const session = await getUserSession(event)
+  const rutLogueado = session?.user?.rut as string | undefined
 
   if (!rutLogueado) {
-    throw createError({ 
-      statusCode: 401, 
-      statusMessage: 'No autorizado. Faltan credenciales de acceso.' 
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'No autorizado'
     })
   }
 
@@ -25,10 +26,10 @@ export default defineEventHandler(async (event) => {
     select: { tipoUsuario: true }
   })
 
-  if (!usuario || usuario.tipoUsuario.toLowerCase() !== 'administrador') {
-    throw createError({ 
-      statusCode: 403, 
-      statusMessage: 'Acceso denegado. Se requiere rol de administrador.' 
+  if (!usuario || usuario.tipoUsuario !== 'admin') {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Se requiere rol de administrador'
     })
   }
 
