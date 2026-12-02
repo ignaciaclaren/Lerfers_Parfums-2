@@ -13,52 +13,11 @@ interface Cliente {
   estado: 'Al día' | 'Deudor'
 }
 
-// DATOS MOCK — solo front-end. El siguiente paso es conectar la API real.
-// Son los mismos clientes de los pedidos (/admin/pedidos), 2 de ellos deudores.
-const clientes: Cliente[] = [
-  {
-    rut: '12.845.312-4',
-    nombre: 'Camila Rojas',
-    telefono: '+56 9 8452 1234',
-    correo: 'camila.rojas@gmail.com',
-    estado: 'Al día'
-  },
-  {
-    rut: '16.204.785-K',
-    nombre: 'Matías Fuentes',
-    telefono: '+56 9 7218 5690',
-    correo: 'matias.fuentes@gmail.com',
-    estado: 'Deudor'
-  },
-  {
-    rut: '19.376.204-7',
-    nombre: 'Valentina Muñoz',
-    telefono: '+56 9 9310 4457',
-    correo: 'valentina.munoz@gmail.com',
-    estado: 'Al día'
-  },
-  {
-    rut: '15.938.471-2',
-    nombre: 'Sebastián Carrasco',
-    telefono: '+56 9 6642 0981',
-    correo: 'sebastian.carrasco@gmail.com',
-    estado: 'Deudor'
-  },
-  {
-    rut: '13.562.897-5',
-    nombre: 'Fernanda Herrera',
-    telefono: '+56 9 8875 3342',
-    correo: 'fernanda.herrera@gmail.com',
-    estado: 'Al día'
-  },
-  {
-    rut: '18.745.123-9',
-    nombre: 'Ignacio Salazar',
-    telefono: '+56 9 5421 7786',
-    correo: 'ignacio.salazar@gmail.com',
-    estado: 'Al día'
-  }
-]
+// Conexión a la API real: lista de clientes con su estado de cuenta
+const { data: clientesData } = await useFetch<Cliente[]>('/api/admin/clientes', {
+  default: () => []
+})
+const clientes = computed(() => clientesData.value || [])
 
 const clasesEstado: Record<Cliente['estado'], string> = {
   'Al día': 'bg-green-50 text-green-700',
@@ -69,7 +28,7 @@ const busqueda = ref('')
 const filtroEstado = ref<'Todos' | Cliente['estado']>('Todos')
 
 const clientesFiltrados = computed(() => {
-  return clientes.filter(cliente => {
+  return clientes.value.filter(cliente => {
     const coincideBusqueda =
       cliente.nombre.toLowerCase().includes(busqueda.value.toLowerCase()) ||
       cliente.rut.toLowerCase().includes(busqueda.value.toLowerCase())
