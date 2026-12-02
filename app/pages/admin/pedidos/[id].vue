@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 definePageMeta({
   layout: 'admin',
   middleware: ['auth']
@@ -23,100 +22,32 @@ interface Pedido {
   items: ItemPedido[]
 }
 
-// DATOS MOCK — solo front-end. El siguiente paso es conectar la API real.
-// Mismos pedidos que la lista (/admin/pedidos), con el detalle completo.
-const pedidos: Pedido[] = [
-  {
-    id: 1,
-    numero: '1001',
-    cliente: 'Camila Rojas',
-    rut: '12.845.312-4',
-    telefono: '+56 9 8452 1234',
-    fechaEnvio: '04 de noviembre de 2026',
-    estado: 'pendiente',
-    comentario: 'Si es posible, incluir una muestra de Vainille Noire. ¡Gracias!',
-    items: [
-      { nombre: 'Aroma Intense', cantidad: 2, precio: 17990 }
-    ]
-  },
-  {
-    id: 2,
-    numero: '1002',
-    cliente: 'Matías Fuentes',
-    rut: '16.204.785-K',
-    telefono: '+56 9 7218 5690',
-    fechaEnvio: '07 de noviembre de 2026',
-    estado: 'en proceso',
-    comentario: 'Es un regalo, ¿podrían enviarlo con envoltorio para regalo?',
-    items: [
-      { nombre: 'Éclat Femme', cantidad: 1, precio: 24990 },
-      { nombre: 'Vainille Noire', cantidad: 1, precio: 21990 }
-    ]
-  },
-  {
-    id: 3,
-    numero: '1003',
-    cliente: 'Valentina Muñoz',
-    rut: '19.376.204-7',
-    telefono: '+56 9 9310 4457',
-    fechaEnvio: '10 de noviembre de 2026',
-    estado: 'entregado',
-    comentario: 'Entregar después de las 18:00 hrs, por favor.',
-    items: [
-      { nombre: 'Vainille Noire', cantidad: 2, precio: 21990 },
-      { nombre: 'Aroma Intense', cantidad: 1, precio: 17990 }
-    ]
-  },
-  {
-    id: 4,
-    numero: '1004',
-    cliente: 'Sebastián Carrasco',
-    rut: '15.938.471-2',
-    telefono: '+56 9 6642 0981',
-    fechaEnvio: '14 de noviembre de 2026',
-    estado: 'pendiente',
-    comentario: null,
-    items: [
-      { nombre: 'Aroma Intense', cantidad: 1, precio: 17990 }
-    ]
-  },
-  {
-    id: 5,
-    numero: '1005',
-    cliente: 'Fernanda Herrera',
-    rut: '13.562.897-5',
-    telefono: '+56 9 8875 3342',
-    fechaEnvio: '21 de noviembre de 2026',
-    estado: 'entregado',
-    comentario: 'Dejar el paquete en conserjería si no estoy.',
-    items: [
-      { nombre: 'Éclat Femme', cantidad: 2, precio: 24990 }
-    ]
-  },
-  {
-    id: 6,
-    numero: '1006',
-    cliente: 'Ignacio Salazar',
-    rut: '18.745.123-9',
-    telefono: '+56 9 5421 7786',
-    fechaEnvio: '27 de noviembre de 2026',
-    estado: 'en proceso',
-    comentario: null,
-    items: [
-      { nombre: 'Vainille Noire', cantidad: 1, precio: 21990 },
-      { nombre: 'Éclat Femme', cantidad: 1, precio: 24990 },
-      { nombre: 'Aroma Intense', cantidad: 1, precio: 17990 }
-    ]
-  }
-]
-
 const route = useRoute()
+const idParam = route.params.id
 
-const pedido = computed(() => {
-  return pedidos.find(p => p.id === Number(route.params.id))
+// Reutilizamos el endpoint de cliente que ya trae el detalle completo
+const { data: detalleData } = await useFetch(`/api/pedidos/${idParam}`)
+
+const pedido = computed<Pedido | null>(() => {
+  if (!detalleData.value) return null
+  
+  return {
+    id: parseInt(String(idParam).replace('PED-', '')),
+    numero: detalleData.value.numero.replace('PED-', ''),
+    cliente: 'Usuario Registrado', 
+    rut: '-',
+    telefono: '-',
+    fechaEnvio: detalleData.value.fechaEntrega,
+    estado: detalleData.value.estado.toLowerCase() as 'pendiente' | 'en proceso' | 'entregado',
+    comentario: null,
+    items: detalleData.value.productos.map((p: any) => ({
+      nombre: p.nombre,
+      cantidad: p.cantidad,
+      precio: p.precioUnitario
+    }))
+  }
 })
 
-// El total se calcula desde los perfumes, así siempre coincide con el detalle.
 const total = computed(() => {
   return pedido.value?.items.reduce((suma, item) => suma + item.cantidad * item.precio, 0) ?? 0
 })
@@ -132,7 +63,6 @@ const etiquetaEstado: Record<Pedido['estado'], string> = {
   'en proceso': 'En proceso',
   entregado: 'Entregado'
 }
-
 </script>
 
 

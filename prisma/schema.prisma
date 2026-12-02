@@ -14,6 +14,7 @@ model Usuario {
   telefonoCelular String?  @map("telefono_celular") @db.VarChar(20)
   email           String?  @db.VarChar(100)
   tipoUsuario     String   @map("tipo_usuario") @db.VarChar(20)
+  pedidos         Pedido[]
 
   @@map("usuario")
 }
@@ -26,6 +27,7 @@ model Producto {
   sexo        String              @db.VarChar(20)
   activo      Int                 @default(1)
   categorias  ProductoCategoria[]
+  pedidos     ProductoPedido[]
 
   @@map("producto")
 }
@@ -47,4 +49,53 @@ model ProductoCategoria {
 
   @@id([codProducto, codCategoria])
   @@map("producto_categoria")
+}
+
+model Pedido {
+  codPedido            Int              @id @default(autoincrement()) @map("cod_pedido")
+  rutUsuario           String           @map("rut_usuario") @db.VarChar(20)
+  fechaInicio          DateTime         @default(now()) @map("fecha_inicio") @db.Date
+  fechaPedido          DateTime         @default(now()) @map("fecha_pedido") @db.Date
+  fechaEstimadaEntrega DateTime?        @map("fecha_estimada_entrega") @db.Date
+  fechaEntregaReal     DateTime?        @map("fecha_entrega_real") @db.Date
+  estado               Int              @default(0) @db.TinyInt
+  comentario           String?          @db.VarChar(255)
+  totalCobrado         Int              @default(0) @map("total_cobrado")
+  origenPedido         String?          @map("origen_pedido") @db.VarChar(50)
+
+  usuario   Usuario          @relation(fields: [rutUsuario], references: [rutUsuario], onDelete: Restrict, onUpdate: Restrict)
+  productos ProductoPedido[]
+  pagos     Pago[]
+
+  @@index([rutUsuario])
+  @@map("pedido")
+}
+
+model ProductoPedido {
+  codPedido      Int    @map("cod_pedido")
+  codProducto    String @map("cod_producto") @db.VarChar(20)
+  cantidad       Int
+  precioUnitario Int    @map("precio_unitario")
+
+  pedido   Pedido   @relation(fields: [codPedido], references: [codPedido], onDelete: Cascade, onUpdate: Restrict)
+  producto Producto @relation(fields: [codProducto], references: [codProducto], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([codPedido, codProducto])
+  @@index([codProducto])
+  @@map("producto_pedido")
+}
+
+model Pago {
+  codPago        Int       @id @default(autoincrement()) @map("cod_pago")
+  codPedido      Int       @map("cod_pedido")
+  monto          Int
+  fechaPago      DateTime? @map("fecha_pago") @db.Date
+  metodoPago     String    @map("metodo_pago") @db.VarChar(30)
+  estado         Int       @default(0) @db.TinyInt
+  urlComprobante String?   @map("url_comprobante") @db.VarChar(255)
+
+  pedido Pedido @relation(fields: [codPedido], references: [codPedido], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([codPedido])
+  @@map("pago")
 }

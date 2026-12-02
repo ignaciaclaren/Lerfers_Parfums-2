@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 definePageMeta({
   layout: 'admin',
   middleware: ['auth']
@@ -25,103 +24,12 @@ interface Pedido {
   total: number
 }
 
-// DATOS MOCK — solo front-end. El siguiente paso es conectar la API real.
-const pedidos: Pedido[] = [
-  {
-    id: 1,
-    numero: '1001',
-    cliente: 'Camila Rojas',
-    rut: '12.845.312-4',
-    telefono: '+56 9 8452 1234',
-    fechaEnvio: '04 de noviembre de 2026',
-    estado: 'pendiente',
-    comentario: 'Si es posible, incluir una muestra de Vainille Noire. ¡Gracias!',
-    perfumes: ['Aroma Intense x2'],
-    items: [
-      { nombre: 'Aroma Intense', cantidad: 2, precio: 17990 }
-    ],
-    total: 35980
-  },
-  {
-    id: 2,
-    numero: '1002',
-    cliente: 'Matías Fuentes',
-    rut: '16.204.785-K',
-    telefono: '+56 9 7218 5690',
-    fechaEnvio: '07 de noviembre de 2026',
-    estado: 'en proceso',
-    comentario: 'Es un regalo, ¿podrían enviarlo con envoltorio para regalo?',
-    perfumes: ['Éclat Femme', 'Vainille Noire'],
-    items: [
-      { nombre: 'Éclat Femme', cantidad: 1, precio: 24990 },
-      { nombre: 'Vainille Noire', cantidad: 1, precio: 21990 }
-    ],
-    total: 46980
-  },
-  {
-    id: 3,
-    numero: '1003',
-    cliente: 'Valentina Muñoz',
-    rut: '19.376.204-7',
-    telefono: '+56 9 9310 4457',
-    fechaEnvio: '10 de noviembre de 2026',
-    estado: 'entregado',
-    comentario: 'Entregar después de las 18:00 hrs, por favor.',
-    perfumes: ['Vainille Noire x2', 'Aroma Intense'],
-    items: [
-      { nombre: 'Vainille Noire', cantidad: 2, precio: 21990 },
-      { nombre: 'Aroma Intense', cantidad: 1, precio: 17990 }
-    ],
-    total: 61970
-  },
-  {
-    id: 4,
-    numero: '1004',
-    cliente: 'Sebastián Carrasco',
-    rut: '15.938.471-2',
-    telefono: '+56 9 6642 0981',
-    fechaEnvio: '14 de noviembre de 2026',
-    estado: 'pendiente',
-    comentario: null,
-    perfumes: ['Aroma Intense'],
-    items: [
-      { nombre: 'Aroma Intense', cantidad: 1, precio: 17990 }
-    ],
-    total: 17990
-  },
-  {
-    id: 5,
-    numero: '1005',
-    cliente: 'Fernanda Herrera',
-    rut: '13.562.897-5',
-    telefono: '+56 9 8875 3342',
-    fechaEnvio: '21 de noviembre de 2026',
-    estado: 'entregado',
-    comentario: 'Dejar el paquete en conserjería si no estoy.',
-    perfumes: ['Éclat Femme x2'],
-    items: [
-      { nombre: 'Éclat Femme', cantidad: 2, precio: 24990 }
-    ],
-    total: 49980
-  },
-  {
-    id: 6,
-    numero: '1006',
-    cliente: 'Ignacio Salazar',
-    rut: '18.745.123-9',
-    telefono: '+56 9 5421 7786',
-    fechaEnvio: '27 de noviembre de 2026',
-    estado: 'en proceso',
-    comentario: null,
-    perfumes: ['Vainille Noire', 'Éclat Femme', 'Aroma Intense'],
-    items: [
-      { nombre: 'Vainille Noire', cantidad: 1, precio: 21990 },
-      { nombre: 'Éclat Femme', cantidad: 1, precio: 24990 },
-      { nombre: 'Aroma Intense', cantidad: 1, precio: 17990 }
-    ],
-    total: 64970
-  }
-]
+// Conexión al endpoint de administrador
+const { data: pedidosData } = await useFetch<Pedido[]>('/api/admin/pedidos', {
+  default: () => []
+})
+
+const pedidos = computed(() => pedidosData.value || [])
 
 const clasesEstado: Record<Pedido['estado'], string> = {
   pendiente: 'bg-gray-100 text-gray-600',
@@ -139,10 +47,10 @@ const busqueda = ref('')
 const filtroEstado = ref<'Todos' | Pedido['estado']>('Todos')
 
 const pedidosFiltrados = computed(() => {
-  return pedidos.filter(pedido => {
+  return pedidos.value.filter((pedido) => {
     const coincideBusqueda =
       pedido.cliente.toLowerCase().includes(busqueda.value.toLowerCase()) ||
-      pedido.numero.includes(busqueda.value.trim())
+      pedido.numero.toLowerCase().includes(busqueda.value.toLowerCase().trim())
 
     const coincideEstado =
       filtroEstado.value === 'Todos' ||
@@ -152,7 +60,6 @@ const pedidosFiltrados = computed(() => {
   })
 })
 
-// Pedido seleccionado al hacer clic en una fila: abre el modal de detalle (PASO 2)
 const pedidoSeleccionado = ref<Pedido | null>(null)
 
 function abrirDetalle(pedido: Pedido) {
@@ -163,11 +70,9 @@ function cerrarDetalle() {
   pedidoSeleccionado.value = null
 }
 
-// El total del modal se calcula desde los perfumes, así siempre coincide con el detalle.
 const totalSeleccionado = computed(() => {
   return pedidoSeleccionado.value?.items.reduce((suma, item) => suma + item.cantidad * item.precio, 0) ?? 0
 })
-
 </script>
 
 
