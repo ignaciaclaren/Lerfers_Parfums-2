@@ -22,77 +22,13 @@ interface Cliente {
   pedidos: PedidoCliente[]
 }
 
-// DATOS MOCK — solo front-end. El siguiente paso es conectar la API real.
-// Mismos clientes y pedidos que las listas (/admin/clientes y /admin/pedidos).
-const clientes: Cliente[] = [
-  {
-    rut: '12.845.312-4',
-    nombre: 'Camila Rojas',
-    telefono: '+56 9 8452 1234',
-    correo: 'camila.rojas@gmail.com',
-    estado: 'Al día',
-    pedidos: [
-      { id: 1, numero: '1001', fecha: '04 de noviembre de 2026', estado: 'pendiente', total: 35980 }
-    ]
-  },
-  {
-    rut: '16.204.785-K',
-    nombre: 'Matías Fuentes',
-    telefono: '+56 9 7218 5690',
-    correo: 'matias.fuentes@gmail.com',
-    estado: 'Deudor',
-    pedidos: [
-      { id: 2, numero: '1002', fecha: '07 de noviembre de 2026', estado: 'en proceso', total: 46980 }
-    ]
-  },
-  {
-    rut: '19.376.204-7',
-    nombre: 'Valentina Muñoz',
-    telefono: '+56 9 9310 4457',
-    correo: 'valentina.munoz@gmail.com',
-    estado: 'Al día',
-    pedidos: [
-      { id: 3, numero: '1003', fecha: '10 de noviembre de 2026', estado: 'entregado', total: 61970 }
-    ]
-  },
-  {
-    rut: '15.938.471-2',
-    nombre: 'Sebastián Carrasco',
-    telefono: '+56 9 6642 0981',
-    correo: 'sebastian.carrasco@gmail.com',
-    estado: 'Deudor',
-    pedidos: [
-      { id: 4, numero: '1004', fecha: '14 de noviembre de 2026', estado: 'pendiente', total: 17990 }
-    ]
-  },
-  {
-    rut: '13.562.897-5',
-    nombre: 'Fernanda Herrera',
-    telefono: '+56 9 8875 3342',
-    correo: 'fernanda.herrera@gmail.com',
-    estado: 'Al día',
-    pedidos: [
-      { id: 5, numero: '1005', fecha: '21 de noviembre de 2026', estado: 'entregado', total: 49980 }
-    ]
-  },
-  {
-    rut: '18.745.123-9',
-    nombre: 'Ignacio Salazar',
-    telefono: '+56 9 5421 7786',
-    correo: 'ignacio.salazar@gmail.com',
-    estado: 'Al día',
-    pedidos: [
-      { id: 6, numero: '1006', fecha: '27 de noviembre de 2026', estado: 'en proceso', total: 64970 }
-    ]
-  }
-]
-
+// Conexión a la API real: el RUT del cliente viene en la URL
+// (ej: /admin/clientes/88888888-8 → route.params.id es "88888888-8")
 const route = useRoute()
 
-// El id de la ruta es el RUT del cliente (ej: /admin/clientes/12.845.312-4)
-const cliente = computed(() => {
-  return clientes.find(c => c.rut.toLowerCase() === String(route.params.id).toLowerCase())
-})
+const { data: cliente } = await useFetch<Cliente>(
+  `/api/admin/clientes/${route.params.id}`
+)
 
 const clasesEstadoCliente: Record<Cliente['estado'], string> = {
   'Al día': 'bg-green-50 text-green-700',

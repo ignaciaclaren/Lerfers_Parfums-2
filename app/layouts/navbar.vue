@@ -4,7 +4,14 @@ const { cantidadTotal } = useCarrito()
 
 // Sesión actual del usuario (nuxt-auth-utils): loggedIn y user son reactivos
 // y se comparten en toda la app, igual que en el middleware auth.
-const { loggedIn, user } = useUserSession()
+// clear() cierra la sesión en el servidor y borra la cookie.
+const { loggedIn, user, clear } = useUserSession()
+
+// Cierra la sesión del usuario y vuelve al inicio
+async function cerrarSesion() {
+  await clear()
+  navigateTo('/')
+}
 </script>
 
 <template>
@@ -135,6 +142,15 @@ const { loggedIn, user } = useUserSession()
           >
             Mis pedidos
           </NuxtLink>
+
+          <!-- CERRAR SESIÓN: borra la cookie de sesión en el servidor -->
+          <button
+            type="button"
+            class="hidden px-4 py-2 text-xs uppercase tracking-[0.15em] text-zinc-700 transition hover:text-amber-700 sm:block"
+            @click="cerrarSesion"
+          >
+            Cerrar sesión
+          </button>
 
         </template>
 

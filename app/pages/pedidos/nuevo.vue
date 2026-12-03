@@ -6,17 +6,38 @@ const { items, total, cantidadTotal, quitar, cambiarCantidad, vaciar } = useCarr
 
 const comentario = ref('')
 
-// Estado del mock de confirmación
+// Estado de la confirmación del pedido
 const confirmado = ref(false)
 const numeroPedido = ref('')
+const enviando = ref(false)
 
-// TODO: aquí se conectará POST /api/pedidos más adelante.
-// Por ahora el pedido es MOCK: se simula un número y se vacía el carrito.
-function confirmarPedido() {
-  numeroPedido.value = `PED-${Math.floor(1000 + Math.random() * 9000)}`
-  confirmado.value = true
-  vaciar()
-  comentario.value = ''
+// Conexión a la API real: crea el pedido en la BD con el carrito actual
+async function confirmarPedido() {
+  if (enviando.value) return
+  enviando.value = true
+
+  try {
+    const res = await $fetch<{ success: boolean; numero: string }>('/api/pedidos', {
+      method: 'POST',
+      body: {
+        productos: items.value.map((item) => ({
+          codProducto: item.codProducto,
+          cantidad: item.cantidad
+        })),
+        comentario: comentario.value || null
+      }
+    })
+
+    numeroPedido.value = res.numero
+    confirmado.value = true
+    vaciar()
+    comentario.value = ''
+  } catch (error: any) {
+    const mensaje = error?.data?.statusMessage || 'No pudimos crear tu pedido. Inténtalo de nuevo.'
+    alert(mensaje)
+  } finally {
+    enviando.value = false
+  }
 }
 </script>
 
@@ -133,7 +154,7 @@ function confirmarPedido() {
             Resumen
           </p>
 
-          <!-- Pedido confirmado (mock) -->
+          <!-- Pedido confirmado -->
           <div v-if="confirmado">
 
             <p class="mt-8 text-xl font-light">
@@ -203,7 +224,7 @@ function confirmarPedido() {
 
             <button
               type="button"
-              :disabled="items.length === 0"
+              :disabled="items.length === 0 || enviando"
               class="mt-8 w-full bg-white px-5 py-4 text-xs uppercase tracking-[0.2em] text-zinc-950 transition hover:bg-amber-700 hover:text-white disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400"
               @click="confirmarPedido"
             >

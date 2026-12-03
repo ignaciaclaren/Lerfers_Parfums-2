@@ -25,8 +25,26 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // 2. POST: Crear un producto nuevo con sus categorías
+  // 2. POST: Crear un producto nuevo con sus categorías (solo admin)
   if (method === 'POST') {
+
+    // AUTORIZACIÓN: mismo portero que las APIs de admin.
+    // Va fuera del try/catch para que los 401/403 no se conviertan en 500.
+    const session = await getUserSession(event)
+    const rutLogueado = session?.user?.rut as string | undefined
+    if (!rutLogueado) {
+      throw createError({ statusCode: 401, statusMessage: 'No autorizado. Debes iniciar sesión.' })
+    }
+
+    const usuarioLogueado = await prisma.usuario.findUnique({
+      where: { rutUsuario: rutLogueado },
+      select: { tipoUsuario: true }
+    })
+
+    if (!usuarioLogueado || usuarioLogueado.tipoUsuario !== 'admin') {
+      throw createError({ statusCode: 403, statusMessage: 'Se requiere rol de administrador.' })
+    }
+
     try {
       const body = await readBody(event)
 
