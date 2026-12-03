@@ -18,7 +18,8 @@ export default defineEventHandler(async (event) => {
       productos: {
         include: { producto: true }
       },
-      pagos: true
+      pagos: true,
+      usuario: true
     }
   })
 
@@ -49,6 +50,10 @@ export default defineEventHandler(async (event) => {
   return {
     numero: `PED-${pedidoDb.codPedido}`,
     estado: mapeoEstados[pedidoDb.estado] || 'Pendiente',
+    fechaEntregaRaw: pedidoDb.fechaEstimadaEntrega,
+    cliente: pedidoDb.usuario.nombreUsuario,
+    rut: pedidoDb.usuario.rutUsuario,
+    telefono: pedidoDb.usuario.telefonoCelular || 'Sin teléfono',
     productos: pedidoDb.productos.map(item => ({
       nombre: item.producto.nomProducto,
       cantidad: item.cantidad,

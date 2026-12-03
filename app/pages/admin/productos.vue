@@ -13,7 +13,7 @@ interface Producto {
   nom_producto: string
   inspiracion: string
   precio: number
-  sexo: 'Hombre' | 'Mujer'
+  sexo: 'Hombre' | 'Mujer' | 'Unisex'
   activo: boolean
   listaCategorias: string[]
 }
@@ -58,7 +58,7 @@ onMounted(() => {
 })
 
 const busqueda = ref('')
-const filtroSexo = ref<'Todos' | 'Hombre' | 'Mujer'>('Todos')
+const filtroSexo = ref<'Todos' | 'Hombre' | 'Mujer' | 'Unisex'>('Todos')
 const mostrarFormulario = ref(false)
 const modoEdicion = ref(false)
 
@@ -115,6 +115,11 @@ function editarProducto(producto: Producto) {
 }
 
 async function guardarProducto() {
+  if (!formulario.value.cod_producto.trim()) {
+    alert('Debes ingresar el código del producto.')
+    return
+  }
+
   if (!formulario.value.nom_producto.trim()) {
     alert('Debes ingresar el nombre del producto.')
     return
@@ -148,7 +153,7 @@ async function guardarProducto() {
       await $fetch('/api/productos', {
         method: 'POST',
         body: {
-          cod_producto: `P${Date.now()}`,
+          cod_producto: formulario.value.cod_producto,
           nom_producto: formulario.value.nom_producto,
           inspiracion: formulario.value.inspiracion,
           precio: Number(formulario.value.precio),
@@ -170,7 +175,7 @@ async function guardarProducto() {
 
     console.error('error al guardar el producto', error)
 
-    alert('Hubo un error al guardar el producto en la base de datos')
+    alert('Hubo un error al guardar el producto en la base de datos (quizás el código ya existe)')
 
   }
 }
@@ -305,6 +310,18 @@ async function activarProducto(producto: Producto) {
             ]"
           >
             Mujer
+          </button>
+
+          <button
+            @click="filtroSexo = 'Unisex'"
+            :class="[
+              'px-4 py-2 rounded-lg text-sm transition font-medium',
+              filtroSexo === 'Unisex'
+                ? 'bg-[#242321] text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            ]"
+          >
+            Unisex
           </button>
 
         </div>
@@ -485,6 +502,35 @@ async function activarProducto(producto: Producto) {
           class="p-7 space-y-5"
         >
 
+          <!-- CÓDIGO (NUEVO CAMPO) -->
+          
+          <div>
+
+            <label class="block text-sm font-semibold text-gray-900 mb-2">
+              Código del producto
+            </label>
+
+            <input
+              v-model="formulario.cod_producto"
+              type="text"
+              :disabled="modoEdicion"
+              :class="[
+                'w-full border rounded-lg px-4 py-3 text-gray-900 outline-none focus:border-[#A08B63]',
+                modoEdicion ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'bg-white border-gray-300'
+              ]"
+              placeholder="Ej: P001"
+            />
+
+            <p
+              v-if="modoEdicion"
+              class="text-xs text-gray-500 mt-1"
+            >
+              El código no se puede modificar.
+            </p>
+
+          </div>
+
+
           <!-- NOMBRE -->
 
           <div>
@@ -528,20 +574,50 @@ async function activarProducto(producto: Producto) {
                 Sexo
               </label>
 
-              <select
-                v-model="formulario.sexo"
-                class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-900 bg-white outline-none focus:border-[#A08B63]"
-              >
+              <div class="flex gap-4 mt-3">
 
-                <option value="Hombre">
-                  Hombre
-                </option>
+                <label class="flex items-center gap-2 cursor-pointer">
 
-                <option value="Mujer">
-                  Mujer
-                </option>
+                  <input
+                    type="radio"
+                    v-model="formulario.sexo"
+                    value="Hombre"
+                    class="text-[#A08B63] focus:ring-[#A08B63]"
+                  />
 
-              </select>
+                  <span class="text-sm text-gray-700">Hombre</span>
+
+                </label>
+
+
+                <label class="flex items-center gap-2 cursor-pointer">
+
+                  <input
+                    type="radio"
+                    v-model="formulario.sexo"
+                    value="Mujer"
+                    class="text-[#A08B63] focus:ring-[#A08B63]"
+                  />
+
+                  <span class="text-sm text-gray-700">Mujer</span>
+
+                </label>
+
+
+                <label class="flex items-center gap-2 cursor-pointer">
+
+                  <input
+                    type="radio"
+                    v-model="formulario.sexo"
+                    value="Unisex"
+                    class="text-[#A08B63] focus:ring-[#A08B63]"
+                  />
+
+                  <span class="text-sm text-gray-700">Unisex</span>
+
+                </label>
+
+              </div>
 
             </div>
 
@@ -568,21 +644,35 @@ async function activarProducto(producto: Producto) {
           <!-- CATEGORÍAS -->
 
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Categorías del Perfume</label>
+
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Categorías del Perfume
+            </label>
             
             <div class="grid grid-cols-2 gap-2">
-              <div v-for="cat in categoriasDisponibles" :key="cat.codCategoria">
+
+              <div
+                v-for="cat in categoriasDisponibles"
+                :key="cat.codCategoria"
+              >
+
                 <label class="flex items-center space-x-2 text-sm text-gray-700">
+
                   <input 
                     type="checkbox" 
                     :value="cat.codCategoria" 
                     v-model="formulario.listaCategorias" 
                     class="rounded border-gray-300 text-black focus:ring-black"
                   />
+
                   <span>{{ cat.nomCategoria }}</span>
+
                 </label>
+
               </div>
+
             </div>
+
           </div>
 
 
@@ -637,4 +727,3 @@ async function activarProducto(producto: Producto) {
   </div>
 
 </template>
-

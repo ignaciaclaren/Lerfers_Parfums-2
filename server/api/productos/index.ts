@@ -3,10 +3,25 @@ import prisma from '../../utils/prisma'
 export default defineEventHandler(async (event) => {
   const method = getMethod(event)
 
-  // 1. GET: Listar todos los productos incluyendo sus categorías
   if (method === 'GET') {
     try {
+      const session = await getUserSession(event)
+      const rutLogueado = session?.user?.rut as string | undefined
+      
+      let esAdmin = false
+      
+      if (rutLogueado) {
+        const usuarioLogueado = await prisma.usuario.findUnique({
+          where: { rutUsuario: rutLogueado },
+          select: { tipoUsuario: true }
+        })
+        if (usuarioLogueado?.tipoUsuario === 'admin') {
+          esAdmin = true
+        }
+      }
+
       const productos = await prisma.producto.findMany({
+        where: esAdmin ? undefined : { activo: 1 },
         include: {
           categorias: {
             include: {
@@ -15,6 +30,7 @@ export default defineEventHandler(async (event) => {
           }
         }
       })
+      
       return productos
     } catch (error) {
       console.error('Error al listar productos:', error)
@@ -25,13 +41,10 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // 2. POST: Crear un producto nuevo con sus categorías (solo admin)
   if (method === 'POST') {
-
-    // AUTORIZACIÓN: mismo portero que las APIs de admin.
-    // Va fuera del try/catch para que los 401/403 no se conviertan en 500.
     const session = await getUserSession(event)
     const rutLogueado = session?.user?.rut as string | undefined
+    
     if (!rutLogueado) {
       throw createError({ statusCode: 401, statusMessage: 'No autorizado. Debes iniciar sesión.' })
     }
@@ -56,7 +69,6 @@ export default defineEventHandler(async (event) => {
           precio: Number(body.precio),
           sexo: body.sexo,
           activo: Number(body.activo),
-          // Guardamos las categorías seleccionadas en la tabla intermedia
           categorias: {
             create: (body.listaCategorias || []).map((codCat: string) => ({
               categoria: {
