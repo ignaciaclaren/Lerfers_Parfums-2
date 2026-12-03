@@ -1,14 +1,17 @@
 <script setup lang="ts">
 // Carrito compartido (composable): unidades totales para el badge
-const { cantidadTotal } = useCarrito()
+// y vaciar() para limpiarlo al cerrar sesión
+const { cantidadTotal, vaciar } = useCarrito()
 
 // Sesión actual del usuario (nuxt-auth-utils): loggedIn y user son reactivos
 // y se comparten en toda la app, igual que en el middleware auth.
 // clear() cierra la sesión en el servidor y borra la cookie.
 const { loggedIn, user, clear } = useUserSession()
 
-// Cierra la sesión del usuario y vuelve al inicio
+// Cierra la sesión del usuario y vuelve al inicio.
+// Se vacía el carrito primero: sus artículos no sobreviven al logout.
 async function cerrarSesion() {
+  vaciar()
   await clear()
   navigateTo('/')
 }
@@ -66,9 +69,9 @@ async function cerrarSesion() {
       <div class="flex items-center gap-3">
 
         <!-- CARRITO: lleva al pedido; icono con el número de productos.
-             Oculto para el admin: el flujo de compra es de los clientes. -->
+             Oculto sin sesión y para el admin: el flujo de compra es de los clientes. -->
         <NuxtLink
-          v-if="user?.tipo !== 'admin'"
+          v-if="loggedIn && user?.tipo !== 'admin'"
           to="/pedidos/nuevo"
           class="relative block p-2 text-zinc-600 transition hover:text-amber-700"
           aria-label="Ver mi pedido"

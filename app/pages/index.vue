@@ -4,11 +4,27 @@
     <!-- HERO -->
     <section class="relative overflow-hidden bg-zinc-950">
 
+      <!-- Fondo full-bleed: la foto cubre TODO el hero (estilo anuncio de perfume).
+           object-right ancla el recorte a la derecha, donde están la botella y la bruma -->
+      <div class="absolute inset-0">
+        <img
+          src="/hero-perfume.jpg"
+          alt=""
+          class="h-full w-full object-cover object-right"
+        >
+      </div>
+
+      <!-- Degradado horizontal: protege el texto del lado izquierdo -->
+      <div class="absolute inset-0 bg-linear-to-r from-zinc-950 via-zinc-950/70 to-transparent"></div>
+
+      <!-- Refuerzo sutil desde abajo: el borde inferior no compite con la sección clara -->
+      <div class="absolute inset-0 bg-linear-to-t from-black/50 to-transparent"></div>
+
       <div class="absolute -left-32 -top-32 h-96 w-96 rounded-full border border-amber-700/20"></div>
 
       <div class="absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full border border-amber-700/10"></div>
 
-      <div class="relative mx-auto flex min-h-[680px] max-w-7xl items-center px-6 py-24">
+      <div class="relative z-10 mx-auto flex min-h-[680px] max-w-7xl items-center px-6 py-24">
 
         <div class="max-w-3xl">
 

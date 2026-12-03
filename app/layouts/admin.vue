@@ -1,3 +1,20 @@
+<script setup lang="ts">
+// Sesión actual (nuxt-auth-utils): clear() cierra la sesión en el
+// servidor y borra la cookie (mismo patrón que el navbar).
+const { clear } = useUserSession()
+
+// Carrito compartido (composable): se vacía para que sus artículos
+// no sobrevivan al cierre de sesión.
+const { vaciar } = useCarrito()
+
+// Cierra la sesión y lleva al usuario al inicio público
+async function cerrarSesion() {
+  vaciar()
+  await clear()
+  navigateTo('/')
+}
+</script>
+
 <template>
 
   <div class="min-h-screen bg-[#F7F5F0]">
@@ -74,12 +91,25 @@
             Panel de administración
           </p>
 
-          <NuxtLink
-            to="/"
-            class="text-[10px] uppercase tracking-[0.15em] text-[#77716A] hover:text-[#92713A]"
-          >
-            Ver sitio
-          </NuxtLink>
+          <div class="flex items-center">
+
+            <NuxtLink
+              to="/"
+              class="text-[10px] uppercase tracking-[0.15em] text-[#77716A] hover:text-[#92713A]"
+            >
+              Ver sitio
+            </NuxtLink>
+
+            <!-- CERRAR SESIÓN: vacía el carrito y cierra la sesión del servidor -->
+            <button
+              type="button"
+              class="ml-4 text-[10px] uppercase tracking-[0.15em] text-[#77716A] hover:text-[#92713A]"
+              @click="cerrarSesion"
+            >
+              Cerrar sesión
+            </button>
+
+          </div>
 
         </header>
 
