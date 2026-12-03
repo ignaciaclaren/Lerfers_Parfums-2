@@ -275,8 +275,9 @@ async function confirmarEliminacion() {
           </button>
         </div>
       </div>
-      <div v-else class="bg-white border border-black/5 rounded-xl p-5 shadow-sm">
-        <p class="text-xs text-gray-400">
+      <div v-else class="bg-red-50 border border-red-200 rounded-xl p-5 shadow-sm flex items-start gap-2">
+        <span class="text-sm">🚫</span>
+        <p class="text-xs text-red-800">
           Este cliente no se puede eliminar porque tiene pedidos (o deuda) asociados.
         </p>
       </div>
