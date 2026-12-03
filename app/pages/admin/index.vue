@@ -1,12 +1,26 @@
 <script setup lang="ts">
 
-definePageMeta({
-  layout: 'admin',
-  middleware: ['auth']
-})
+  definePageMeta({
+    layout: 'admin',
+    middleware: ['auth']
+  })
+
+  // Estadísticas reales desde la BD (tareita 6)
+  interface Estadisticas {
+    pedidosPendientes: number
+    clientesRegistrados: number
+    clientesConDeuda: number
+  }
+
+  const { data: estadisticas } = await useFetch<Estadisticas>('/api/admin/estadisticas', {
+    default: () => ({
+      pedidosPendientes: 0,
+      clientesRegistrados: 0,
+      clientesConDeuda: 0
+    })
+  })
 
 </script>
-
 
 <template>
 
@@ -36,7 +50,7 @@ definePageMeta({
         </p>
 
         <p class="mt-5 text-4xl font-light">
-          12
+          {{ estadisticas?.pedidosPendientes }}
         </p>
 
       </div>
@@ -48,8 +62,8 @@ definePageMeta({
           Clientes registrados
         </p>
 
-        <p class="mt-5 text-4xl font-light">
-          48
+       <p class="mt-5 text-4xl font-light">
+        {{ estadisticas?.clientesRegistrados }}
         </p>
 
       </div>
@@ -61,9 +75,9 @@ definePageMeta({
           Clientes con deuda
         </p>
 
-        <p class="mt-5 text-4xl font-light text-[#92713A]">
-          5
-        </p>
+        <p class="mt-5 text-4xl font-light">
+        {{ estadisticas?.clientesConDeuda }}
+      </p>
 
       </div>
 

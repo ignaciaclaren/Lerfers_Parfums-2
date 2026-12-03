@@ -4,10 +4,16 @@ import { ref } from 'vue'
 const rut = ref('')
 const password = ref('')
 const errorMessage = ref('')
+
 const router = useRouter()
+
+// El estado de sesión compartido (el mismo del navbar).
+// fetch: re-pregunta al servidor "¿quién soy?" y actualiza a Vue
+const { fetch: refreshSession } = useUserSession()
 
 const handleLogin = async () => {
   errorMessage.value = ''
+
   try {
     const response = await $fetch('/api/auth/login', {
       method: 'POST',
@@ -18,8 +24,12 @@ const handleLogin = async () => {
     })
 
     if (response.ok) {
-      // Redirige dinámicamente: si es admin va a productos, si es cliente va al catálogo
-      router.push(response.redirect || '/catalogo') 
+      // 1. Primero actualizamos la memoria de Vue con la nueva sesión
+      await refreshSession()
+
+      // 2. Recién ahora redirigimos: el navbar y el catálogo
+      //    ya saben que estás logueada
+      router.push(response.redirect || '/catalogo')
     }
   } catch (error) {
     errorMessage.value = error.data?.message || 'Error al iniciar sesión'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 const router = useRouter()
 
@@ -11,8 +11,23 @@ const password = ref('')
 const errorMessage = ref('')
 const cargando = ref(false)
 
+// Solo dígitos en el celular: se dispara al escribir
+function filtrarCelular() {
+  celular.value = celular.value.replace(/[^0-9]/g, '')
+}
+
+// Celular válido: 9 dígitos que parten con 9 (el "+56" va fijo fuera)
+const celularValido = computed(() => /^9\d{8}$/.test(celular.value))
+
 const manejarRegistro = async () => {
   errorMessage.value = ''
+
+  // Validación del celular antes de enviar
+  if (!celularValido.value) {
+    errorMessage.value = 'Ingresa un celular válido: 9 dígitos, ejemplo 912345678.'
+    return
+  }
+
   cargando.value = true
 
   try {
@@ -21,7 +36,7 @@ const manejarRegistro = async () => {
       body: {
         rut: rut.value,
         nombre: nombre.value,
-        celular: celular.value,
+        celular: `+56 ${celular.value}`,
         correo: correo.value,
         password: password.value
       }
@@ -62,8 +77,6 @@ const manejarRegistro = async () => {
 
       </div>
 
-
-      <!-- Agregamos el @submit.prevent aquí -->
       <form @submit.prevent="manejarRegistro" class="space-y-6 bg-white p-8 shadow-sm ring-1 ring-zinc-200">
 
         <div class="grid gap-6 md:grid-cols-2">
@@ -73,7 +86,6 @@ const manejarRegistro = async () => {
               RUT
             </label>
 
-            <!-- Agregamos v-model="rut" -->
             <input
               v-model="rut"
               type="text"
@@ -88,7 +100,6 @@ const manejarRegistro = async () => {
               Nombre
             </label>
 
-            <!-- Agregamos v-model="nombre" -->
             <input
               v-model="nombre"
               type="text"
@@ -100,28 +111,40 @@ const manejarRegistro = async () => {
 
         </div>
 
-
+        <!-- CELULAR: el +56 flota fijo, el usuario escribe los 9 dígitos -->
         <div>
           <label class="mb-2 block text-xs uppercase tracking-widest text-zinc-600">
             Celular
           </label>
 
-          <!-- Agregamos v-model="celular" -->
-          <input
-            v-model="celular"
-            type="tel"
-            placeholder="+56 9 1234 5678"
-            class="w-full border-b border-zinc-300 bg-transparent px-0 py-3 text-sm outline-none focus:border-amber-700"
-          />
-        </div>
+          <div class="relative">
+            <span class="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-sm text-zinc-500 select-none">
+              +56
+            </span>
 
+            <input
+              v-model="celular"
+              @input="filtrarCelular"
+              type="tel"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="9"
+              required
+              placeholder="9 1234 5678"
+              class="w-full border-b border-zinc-300 bg-transparent px-0 py-3 pl-10 text-sm outline-none focus:border-amber-700"
+            />
+          </div>
+
+          <p v-if="celular && !celularValido" class="mt-2 text-xs text-red-600">
+            Ingresa los 9 dígitos de tu celular (parte con 9).
+          </p>
+        </div>
 
         <div>
           <label class="mb-2 block text-xs uppercase tracking-widest text-zinc-600">
             Correo electrónico
           </label>
 
-          <!-- Agregamos v-model="correo" -->
           <input
             v-model="correo"
             type="email"
@@ -131,13 +154,11 @@ const manejarRegistro = async () => {
           />
         </div>
 
-
         <div>
           <label class="mb-2 block text-xs uppercase tracking-widest text-zinc-600">
             Contraseña
           </label>
 
-          <!-- Agregamos v-model="password" -->
           <input
             v-model="password"
             type="password"
@@ -152,7 +173,6 @@ const manejarRegistro = async () => {
           {{ errorMessage }}
         </div>
 
-
         <button
           type="submit"
           :disabled="cargando"
@@ -162,7 +182,6 @@ const manejarRegistro = async () => {
         </button>
 
       </form>
-
 
       <p class="mt-6 text-center text-sm text-zinc-500">
 

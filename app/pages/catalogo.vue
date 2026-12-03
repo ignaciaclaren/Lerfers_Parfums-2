@@ -27,6 +27,21 @@ const busqueda = ref('')
 // Carrito compartido entre páginas (composable del PASO 1)
 const { agregar } = useCarrito()
 
+// Sesión del usuario (para saber si puede agregar al carrito)
+const { loggedIn } = useUserSession()
+
+// Controla si el aviso "inicia sesión" está visible
+const avisoSesion = ref(false)
+
+// Agrega al carrito SOLO si hay sesión; si no, muestra el aviso
+function agregarAlCarrito(producto: any) {
+  if (!loggedIn.value) {
+    avisoSesion.value = true
+    return
+  }
+  agregar(producto)
+}
+
 const { data: productosApi } = await useFetch<any[]>('/api/productos', {
   watch: [() => route.query.sexo]
 })
@@ -196,7 +211,7 @@ const productosFiltrados = computed(() => {
               <button
                 type="button"
                 class="border border-[#171717] px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#171717] opacity-0 transition group-hover:opacity-100 hover:border-[#92713A] hover:text-[#92713A]"
-                @click="agregar(producto)"
+                @click="agregarAlCarrito(producto)"
               >
                 Agregar
               </button>
@@ -214,5 +229,53 @@ const productosFiltrados = computed(() => {
         </div>
       </div>
     </section>
+
+    <!-- AVISO: necesitas sesión para agregar al carrito -->
+    <div
+      v-if="avisoSesion"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6"
+      @click.self="avisoSesion = false"
+    >
+
+      <div class="w-full max-w-sm bg-white p-8 text-center shadow-xl">
+
+        <p class="text-sm font-medium text-zinc-900">
+          Necesitas una cuenta para hacer tus pedidos
+        </p>
+
+        <p class="mt-2 text-xs text-zinc-500">
+          Inicia sesión o regístrate para agregar productos a tu pedido.
+        </p>
+
+        <div class="mt-6 flex flex-col gap-3">
+
+          <NuxtLink
+            to="/login"
+            class="border border-zinc-900 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-zinc-900 transition hover:border-amber-700 hover:text-amber-700"
+          >
+            Iniciar sesión
+          </NuxtLink>
+
+          <NuxtLink
+            to="/registro"
+            class="bg-zinc-900 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-zinc-700"
+          >
+            Registrarme
+          </NuxtLink>
+
+          <button
+            type="button"
+            class="text-xs text-zinc-400 underline-offset-4 hover:underline"
+            @click="avisoSesion = false"
+          >
+            Seguir mirando el catálogo
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
   </div>
 </template>
