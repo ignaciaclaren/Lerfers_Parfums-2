@@ -2,6 +2,8 @@
 
 import { ref, computed, onMounted } from 'vue'
 
+const toast = useToast()
+
 // Fusionamos layout y middleware en un solo definePageMeta para evitar el error
 definePageMeta({
   layout: 'admin',
@@ -116,17 +118,17 @@ function editarProducto(producto: Producto) {
 
 async function guardarProducto() {
   if (!formulario.value.cod_producto.trim()) {
-    alert('Debes ingresar el código del producto.')
+    toast.error('Debes ingresar el código del producto.')
     return
   }
 
   if (!formulario.value.nom_producto.trim()) {
-    alert('Debes ingresar el nombre del producto.')
+    toast.error('Debes ingresar el nombre del producto.')
     return
   }
 
   if (formulario.value.precio <= 0) {
-    alert('El precio debe ser mayor que 0.')
+    toast.error('El precio debe ser mayor que 0.')
     return
   }
 
@@ -146,7 +148,7 @@ async function guardarProducto() {
         }
       })
 
-      alert('¡Producto actualizado con éxito!')
+      toast.exito('¡Producto actualizado con éxito!')
 
     } else {
 
@@ -163,7 +165,7 @@ async function guardarProducto() {
         }
       })
 
-      alert('¡Producto creado con éxito!')
+      toast.exito('¡Producto creado con éxito!')
 
     }
 
@@ -175,7 +177,7 @@ async function guardarProducto() {
 
     console.error('error al guardar el producto', error)
 
-    alert('Hubo un error al guardar el producto en la base de datos (quizás el código ya existe)')
+    toast.error('Hubo un error al guardar el producto en la base de datos (quizás el código ya existe)')
 
   }
 }
@@ -195,10 +197,10 @@ async function desactivarProducto(producto: Producto) {
     })
 
     producto.activo = false
-    alert('Producto desactivado correctamente')
+    toast.exito('Producto desactivado correctamente')
   } catch (error) {
     console.error('Error al desactivar producto:', error)
-    alert('Hubo un error al desactivar el producto')
+    toast.error('Hubo un error al desactivar el producto')
   }
 }
 
@@ -217,10 +219,10 @@ async function activarProducto(producto: Producto) {
     })
 
     producto.activo = true
-    alert('Producto activado correctamente')
+    toast.exito('Producto activado correctamente')
   } catch (error) {
     console.error('Error al activar producto:', error)
-    alert('Hubo un error al activar el producto')
+    toast.error('Hubo un error al activar el producto')
   }
 }
 

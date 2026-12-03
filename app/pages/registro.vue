@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const toast = useToast()
 import { ref, computed } from 'vue'
 
 const router = useRouter()
@@ -43,7 +44,7 @@ const manejarRegistro = async () => {
     })
 
     if (res.success) {
-      alert('¡Cuenta creada con éxito! Ahora puedes iniciar sesión.')
+      toast.exito('¡Cuenta creada con éxito! Ahora puedes iniciar sesión.')
       router.push('/login')
     }
   } catch (error: any) {

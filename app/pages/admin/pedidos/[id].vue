@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const toast = useToast()
 definePageMeta({
   layout: 'admin',
   middleware: ['auth']
@@ -96,7 +97,7 @@ const guardarCambios = async () => {
     setTimeout(() => { mensajeExito.value = false }, 3000)
   } catch (error) {
     console.error('Error al actualizar el pedido:', error)
-    alert('Ocurrió un error al guardar los cambios.')
+    toast.error('Ocurrió un error al guardar los cambios.')
   } finally {
     guardando.value = false
   }

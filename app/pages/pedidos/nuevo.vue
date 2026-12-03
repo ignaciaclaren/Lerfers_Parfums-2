@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const toast = useToast()
 import { ref } from 'vue'
 
 // Carrito compartido entre páginas (composable)
@@ -34,7 +35,7 @@ async function confirmarPedido() {
     comentario.value = ''
   } catch (error: any) {
     const mensaje = error?.data?.statusMessage || 'No pudimos crear tu pedido. Inténtalo de nuevo.'
-    alert(mensaje)
+    toast.error(mensaje)
   } finally {
     enviando.value = false
   }
