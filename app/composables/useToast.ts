@@ -18,7 +18,6 @@ export function useToast() {
     // Se va solito después de 3,5 segundos
     setTimeout(() => cerrar(id), 3500)
   }
-
   return {
     toasts,
     cerrar,
