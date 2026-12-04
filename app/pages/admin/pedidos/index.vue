@@ -60,19 +60,12 @@ const pedidosFiltrados = computed(() => {
   })
 })
 
-const pedidoSeleccionado = ref<Pedido | null>(null)
+const router = useRouter()
 
-function abrirDetalle(pedido: Pedido) {
-  pedidoSeleccionado.value = pedido
+// La fila abre el DETALLE del pedido (donde están los abonos con Aprobar/Rechazar)
+function irADetalle(pedido: Pedido) {
+  router.push(`/admin/pedidos/${pedido.numero}`)
 }
-
-function cerrarDetalle() {
-  pedidoSeleccionado.value = null
-}
-
-const totalSeleccionado = computed(() => {
-  return pedidoSeleccionado.value?.items.reduce((suma, item) => suma + item.cantidad * item.precio, 0) ?? 0
-})
 </script>
 
 
@@ -203,7 +196,7 @@ const totalSeleccionado = computed(() => {
               v-for="pedido in pedidosFiltrados"
               :key="pedido.id"
               class="hover:bg-[#FAF9F6] transition cursor-pointer"
-              @click="abrirDetalle(pedido)"
+              @click="irADetalle(pedido)"
             >
 
               <td class="px-6 py-5 text-sm text-gray-600 font-medium">
@@ -273,223 +266,6 @@ const totalSeleccionado = computed(() => {
 
     </div>
 
-
-    <!-- MODAL DE DETALLE DEL PEDIDO -->
-
-    <div
-      v-if="pedidoSeleccionado"
-      class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-5 backdrop-blur-xs"
-    >
-
-      <div
-        class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100"
-      >
-
-        <!-- CABECERA DEL MODAL -->
-
-        <div class="flex items-start justify-between gap-4 p-7 border-b border-gray-200">
-
-          <div>
-
-            <h3 class="text-xl font-bold text-gray-900">
-              Pedido #{{ pedidoSeleccionado.numero }}
-            </h3>
-
-            <p class="text-sm text-gray-600 mt-1">
-              Detalle de la compra de {{ pedidoSeleccionado.cliente }}.
-            </p>
-
-          </div>
-
-          <div class="flex items-center gap-3">
-
-            <span
-              :class="[
-                'inline-flex px-3 py-1 rounded-full text-xs font-semibold',
-                clasesEstado[pedidoSeleccionado.estado]
-              ]"
-            >
-              {{ etiquetaEstado[pedidoSeleccionado.estado] }}
-            </span>
-
-            <button
-              type="button"
-              @click="cerrarDetalle"
-              class="text-2xl leading-none text-gray-400 hover:text-gray-900 transition"
-              aria-label="Cerrar detalle"
-            >
-              ×
-            </button>
-
-          </div>
-
-        </div>
-
-        <!-- CONTENIDO DEL MODAL -->
-
-        <div class="p-7 space-y-5">
-
-          <!-- DATOS DEL CLIENTE Y ENVÍO -->
-
-          <div class="grid gap-5 md:grid-cols-2">
-
-            <div>
-
-              <p class="text-xs text-gray-500">Cliente</p>
-
-              <p class="text-sm text-gray-900 font-medium mt-1">
-                {{ pedidoSeleccionado.cliente }}
-              </p>
-
-            </div>
-
-            <div>
-
-              <p class="text-xs text-gray-500">RUT</p>
-
-              <p class="text-sm text-gray-900 font-medium mt-1">
-                {{ pedidoSeleccionado.rut }}
-              </p>
-
-            </div>
-
-            <div>
-
-              <p class="text-xs text-gray-500">Teléfono</p>
-
-              <p class="text-sm text-gray-900 font-medium mt-1">
-                {{ pedidoSeleccionado.telefono }}
-              </p>
-
-            </div>
-
-            <div>
-
-              <p class="text-xs text-gray-500">Fecha de envío</p>
-
-              <p class="text-sm text-gray-900 font-medium mt-1">
-                {{ pedidoSeleccionado.fechaEnvio }}
-              </p>
-
-            </div>
-
-          </div>
-
-
-          <!-- COMENTARIO DEL CLIENTE -->
-
-          <div class="border border-black/5 bg-[#FAF9F6] rounded-lg p-4">
-
-            <p class="text-xs uppercase tracking-wider text-gray-500 font-semibold">
-              Comentario del cliente
-            </p>
-
-            <p
-              v-if="pedidoSeleccionado.comentario"
-              class="text-sm text-gray-700 mt-2"
-            >
-              {{ pedidoSeleccionado.comentario }}
-            </p>
-
-            <p
-              v-else
-              class="text-sm text-gray-400 italic mt-2"
-            >
-              Sin comentario
-            </p>
-
-          </div>
-
-
-          <!-- PERFUMES PEDIDOS -->
-
-          <div class="border border-black/5 rounded-xl overflow-hidden">
-
-            <div class="overflow-x-auto">
-
-              <table class="w-full">
-
-                <thead class="bg-[#FAF9F6] border-b border-black/5">
-
-                  <tr class="text-left text-xs uppercase tracking-wider text-gray-600 font-semibold">
-
-                    <th class="px-4 py-3">Perfume</th>
-                    <th class="px-4 py-3">Cantidad</th>
-                    <th class="px-4 py-3">Precio unitario</th>
-                    <th class="px-4 py-3 text-right">Subtotal</th>
-
-                  </tr>
-
-                </thead>
-
-                <tbody class="divide-y divide-black/5">
-
-                  <tr
-                    v-for="item in pedidoSeleccionado.items"
-                    :key="item.nombre"
-                  >
-
-                    <td class="px-4 py-3 text-sm font-medium text-gray-900">
-                      {{ item.nombre }}
-                    </td>
-
-                    <td class="px-4 py-3 text-sm text-gray-700">
-                      x{{ item.cantidad }}
-                    </td>
-
-                    <td class="px-4 py-3 text-sm text-gray-700">
-                      ${{ item.precio.toLocaleString('es-CL') }}
-                    </td>
-
-                    <td class="px-4 py-3 text-sm font-semibold text-gray-900 text-right">
-                      ${{ (item.cantidad * item.precio).toLocaleString('es-CL') }}
-                    </td>
-
-                  </tr>
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          </div>
-
-
-          <!-- TOTAL -->
-
-          <div class="flex items-center justify-between border-t border-gray-200 pt-4">
-
-            <span class="text-sm font-semibold text-gray-600">
-              Total
-            </span>
-
-            <span class="text-xl font-bold text-gray-900">
-              ${{ totalSeleccionado.toLocaleString('es-CL') }}
-            </span>
-
-          </div>
-
-        </div>
-
-
-        <!-- PIE: VOLVER -->
-
-        <div class="flex justify-end gap-3 p-7 border-t border-gray-200">
-
-          <button
-            type="button"
-            @click="cerrarDetalle"
-            class="px-5 py-3 text-sm bg-[#242321] text-white rounded-lg hover:bg-[#343330] font-semibold transition"
-          >
-            ← Volver
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
 
   </div>
 

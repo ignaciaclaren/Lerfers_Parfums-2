@@ -122,6 +122,7 @@ const cambiarEstadoAbono = async (idAbono: number, nuevoEstado: number) => {
       body: { estado: nuevoEstado }
     })
     await refresh()
+    toast.exito(nuevoEstado === 1 ? 'Abono aprobado. Ya cuenta como pagado.' : 'Abono rechazado.')
   } catch (error) {
     toast.error('Error al actualizar el estado del abono.')
   } finally {

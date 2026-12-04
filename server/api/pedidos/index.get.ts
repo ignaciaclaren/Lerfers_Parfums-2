@@ -20,7 +20,8 @@ export default defineEventHandler(async (event) => {
 
   const pedidosDb = await prisma.pedido.findMany({
     where: { rutUsuario: rut },
-    orderBy: { fechaPedido: 'desc' }
+    orderBy: { fechaPedido: 'desc' },
+    include: { pagos: true }
   })
 
   const mapeoEstados: Record<number, 'pendiente' | 'en proceso' | 'entregado'> = {
@@ -29,11 +30,22 @@ export default defineEventHandler(async (event) => {
     2: 'entregado'
   }
 
-  return pedidosDb.map(pedido => ({
-    numero: `PED-${pedido.codPedido}`,
-    fechaRealizado: formatearFecha(pedido.fechaPedido),
-    fechaEntrega: formatearFecha(pedido.fechaEstimadaEntrega),
-    estado: mapeoEstados[pedido.estado] || 'pendiente',
-    total: pedido.totalCobrado
-  }))
+  return pedidosDb.map(pedido => {
+    // Solo los abonos aprobados (estado 1) cuentan como pagado
+    const pagado = pedido.pagos
+      .filter(pago => pago.estado === 1)
+      .reduce((suma, pago) => suma + pago.monto, 0)
+    const abonosPendientes = pedido.pagos.filter(pago => pago.estado === 0).length
+
+    return {
+      numero: `PED-${pedido.codPedido}`,
+      fechaRealizado: formatearFecha(pedido.fechaPedido),
+      fechaEntrega: formatearFecha(pedido.fechaEstimadaEntrega),
+      estado: mapeoEstados[pedido.estado] || 'pendiente',
+      total: pedido.totalCobrado,
+      pagado,
+      saldo: pedido.totalCobrado - pagado,
+      abonosPendientes
+    }
+  })
 })

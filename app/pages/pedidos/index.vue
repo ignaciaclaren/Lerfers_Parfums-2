@@ -5,6 +5,9 @@ interface Pedido {
   fechaEntrega: string
   estado: 'pendiente' | 'en proceso' | 'entregado'
   total: number
+  pagado: number
+  saldo: number
+  abonosPendientes: number
 }
 
 // RUT real del usuario con sesión iniciada (desde la sesión del servidor, como en el navbar)
@@ -85,6 +88,20 @@ const etiquetaEstado: Record<Pedido['estado'], string> = {
               </p>
             </div>
             <div class="flex items-center justify-between gap-6 md:justify-end">
+              <div class="flex flex-col items-end gap-1">
+                <span
+                  v-if="pedido.abonosPendientes > 0"
+                  class="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700"
+                >
+                  Abono en revisión
+                </span>
+                <span
+                  v-if="pedido.saldo > 0"
+                  class="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700"
+                >
+                  Saldo pendiente ${{ pedido.saldo.toLocaleString('es-CL') }}
+                </span>
+              </div>
               <span
                 :class="[
                   'inline-flex px-3 py-1 rounded-full text-xs font-semibold',

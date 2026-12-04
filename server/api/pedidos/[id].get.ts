@@ -44,7 +44,11 @@ export default defineEventHandler(async (event) => {
     2: 'Entregado'
   }
 
-  const totalPagado = pedidoDb.pagos.reduce((suma, pago) => suma + pago.monto, 0)
+  // REGLA DE NEGOCIO: solo los abonos APROBADOS (estado 1) cuentan como pagado.
+  // Pendientes (0) y rechazados (2) se muestran en el historial pero no suman.
+  const totalPagado = pedidoDb.pagos
+    .filter(pago => pago.estado === 1)
+    .reduce((suma, pago) => suma + pago.monto, 0)
   const saldoPendiente = pedidoDb.totalCobrado - totalPagado
 
   return {
