@@ -34,41 +34,45 @@ export default defineEventHandler(async (event) => {
     try {
       const body = await readBody(event)
 
-      // 1. Actualizamos los datos principales del producto
-      const productoActualizado = await prisma.producto.update({
-        where: {
-          codProducto: codProducto
-        },
-        data: {
-          nomProducto: body.nom_producto,
-          inspiracion: body.inspiracion,
-          precio: Number(body.precio),
-          sexo: body.sexo,
-          activo: Number(body.activo)
-        }
-      })
+      // Todo dentro de una transacción: los datos del producto y la
+      // sincronización de categorías quedan atómicos (todo o nada).
+      const productoActualizado = await prisma.$transaction(async (tx) => {
+        // 1. Actualizamos los datos principales del producto
+        const producto = await tx.producto.update({
+          where: {
+            codProducto: codProducto
+          },
+          data: {
+            nomProducto: body.nom_producto,
+            inspiracion: body.inspiracion,
+            precio: Number(body.precio),
+            sexo: body.sexo,
+            activo: Number(body.activo)
+          }
+        })
 
-      // 2. Si vienen categorías en la petición, actualizamos la tabla intermedia
-      if (body.listaCategorias) {
-        // Borramos las relaciones anteriores de este producto
-        await prisma.productoCategoria.deleteMany({
+        // 2. Sincronizamos la tabla intermedia: borramos TODAS las
+        // relaciones actuales del producto y recreamos solo las que
+        // vienen en listaCategorias (estado exacto de los checks).
+        await tx.productoCategoria.deleteMany({
           where: {
             codProducto: codProducto
           }
         })
 
-        // Si hay categorías seleccionadas, creamos las nuevas relaciones
-        if (body.listaCategorias.length > 0) {
+        if (Array.isArray(body.listaCategorias) && body.listaCategorias.length > 0) {
           const nuevasRelaciones = body.listaCategorias.map((codCategoria: string) => ({
             codProducto: codProducto,
             codCategoria: codCategoria
           }))
 
-          await prisma.productoCategoria.createMany({
+          await tx.productoCategoria.createMany({
             data: nuevasRelaciones
           })
         }
-      }
+
+        return producto
+      })
 
       return {
         success: true,
