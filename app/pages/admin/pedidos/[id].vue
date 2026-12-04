@@ -38,6 +38,8 @@ interface Pedido {
   abonos: Abono[]
 }
 
+const toast = useToast()
+
 const route = useRoute()
 const idParam = route.params.id
 
@@ -46,7 +48,6 @@ const { data: detalleData, refresh } = await useFetch(`/api/pedidos/${idParam}`)
 const estadoEditable = ref<'pendiente' | 'en proceso' | 'entregado'>('pendiente')
 const fechaEditable = ref('')
 const guardando = ref(false)
-const mensajeExito = ref(false)
 const cambiandoAbono = ref<number | null>(null)
 
 const pedido = computed<Pedido | null>(() => {
@@ -88,7 +89,6 @@ const guardarCambios = async () => {
   if (!pedido.value) return
 
   guardando.value = true
-  mensajeExito.value = false
 
   const mapeoEstadosReverse: Record<string, number> = {
     'pendiente': 0,
@@ -106,10 +106,9 @@ const guardarCambios = async () => {
     })
 
     await refresh()
-    mensajeExito.value = true
-    setTimeout(() => { mensajeExito.value = false }, 3000)
+    toast.exito('Cambios guardados correctamente. El cliente ya puede ver el nuevo estado.')
   } catch (error) {
-    alert('Ocurrió un error al guardar los cambios.')
+    toast.error('Ocurrió un error al guardar los cambios.')
   } finally {
     guardando.value = false
   }
@@ -124,7 +123,7 @@ const cambiarEstadoAbono = async (idAbono: number, nuevoEstado: number) => {
     })
     await refresh()
   } catch (error) {
-    alert('Error al actualizar el estado del abono.')
+    toast.error('Error al actualizar el estado del abono.')
   } finally {
     cambiendoAbono.value = null
   }
@@ -167,11 +166,6 @@ const etiquetaEstado: Record<string, string> = {
         <span :class="['inline-flex px-3 py-1 rounded-full text-xs font-semibold', clasesEstado[pedido.estado]]">
           {{ etiquetaEstado[pedido.estado] }}
         </span>
-      </div>
-
-      <div v-if="mensajeExito" class="bg-green-50 border border-green-200 text-green-800 rounded-lg p-4 text-sm font-medium flex items-center justify-between">
-        Cambios guardados correctamente. El cliente ya puede ver el nuevo estado.
-        <button @click="mensajeExito = false" class="text-green-600 hover:text-green-900">&times;</button>
       </div>
 
       <div class="grid gap-6 md:grid-cols-2">

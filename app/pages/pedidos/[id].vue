@@ -3,6 +3,8 @@ definePageMeta({
   middleware: ['auth'] // Solo usuarios logueados pueden ver sus pedidos
 })
 
+const toast = useToast()
+
 const route = useRoute()
 const idParam = route.params.id
 
@@ -33,12 +35,12 @@ const seleccionarArchivo = (event: Event) => {
 // Enviar el abono
 const enviarAbono = async () => {
   if (!formulario.value.monto || Number(formulario.value.monto) <= 0) {
-    alert('Por favor, ingresa un monto válido.')
+    toast.error('Por favor, ingresa un monto válido.')
     return
   }
 
   if (formulario.value.metodoPago === 'Transferencia' && !formulario.value.archivo) {
-    alert('Debes subir el comprobante para la transferencia.')
+    toast.error('Debes subir el comprobante para la transferencia.')
     return
   }
 
@@ -70,13 +72,13 @@ const enviarAbono = async () => {
     })
 
     // 3. Limpiamos, cerramos y recargamos
-    alert('¡Abono informado con éxito! Nuestro equipo lo revisará a la brevedad.')
+    toast.exito('¡Abono informado con éxito! Nuestro equipo lo revisará a la brevedad.')
     cerrarModal()
     await refresh()
 
   } catch (error) {
     console.error(error)
-    alert('Ocurrió un error al enviar el abono. Inténtalo de nuevo.')
+    toast.error('Ocurrió un error al enviar el abono. Inténtalo de nuevo.')
   } finally {
     enviando.value = false
   }

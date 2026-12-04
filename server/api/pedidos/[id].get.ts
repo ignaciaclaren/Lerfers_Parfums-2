@@ -60,6 +60,15 @@ export default defineEventHandler(async (event) => {
       precioUnitario: item.precioUnitario,
       subtotal: item.cantidad * item.precioUnitario
     })),
+    comentario: pedidoDb.comentario || null,
+    abonos: pedidoDb.pagos.map(pago => ({
+      id: pago.codPago,
+      monto: pago.monto,
+      metodo: pago.metodoPago,
+      fecha: pago.fechaPago,
+      estado: pago.estado,
+      comprobanteUrl: pago.urlComprobante
+    })),
     pago: {
       total: pedidoDb.totalCobrado,
       pagado: totalPagado,
