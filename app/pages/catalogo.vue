@@ -144,7 +144,7 @@ const productosFiltrados = computed(() => {
               :key="cat.value"
               @click="filtroCategoria = cat.value"
               :class="[
-                'text-[12px] transition',
+                'text-sm transition',
                 filtroCategoria === cat.value
                   ? 'text-[#171717] underline decoration-[#92713A] underline-offset-8'
                   : 'text-[#8A847C] hover:text-[#171717]'
