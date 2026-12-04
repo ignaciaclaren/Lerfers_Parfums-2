@@ -49,8 +49,8 @@ function irAFicha(rut: string) {
 // Interruptor del cuadradito: guarda el cliente en la mira (null = cerrado)
 const clienteAEliminar = ref<Cliente | null>(null)
 
-// Mensaje de resultado: éxito o rechazo de la BD
-const mensajeBorrado = ref('')
+// Avisos de resultado con los toasts del proyecto
+const toast = useToast()
 
 function pedirConfirmacion(cliente: Cliente) {
   clienteAEliminar.value = cliente
@@ -64,13 +64,14 @@ async function confirmarEliminacion() {
       method: 'DELETE'
     })
 
-    mensajeBorrado.value = 'Cliente eliminado exitosamente.'
+    toast.exito('Cliente eliminado exitosamente.')
     clienteAEliminar.value = null
     await recargarClientes()
   } catch (error: any) {
-    // La BD dijo que no (409) o pasó algo más: mostramos su mensaje
-    mensajeBorrado.value =
+    // La BD dijo que no (ej: 409 porque tiene pedidos) o pasó algo más
+    toast.error(
       error?.data?.statusMessage || 'No se pudo eliminar el cliente.'
+    )
     clienteAEliminar.value = null
   }
 }
@@ -78,23 +79,6 @@ async function confirmarEliminacion() {
 
 <template>
   <div class="mx-auto max-w-6xl space-y-10">
-
-    <!-- MENSAJE DE RESULTADO -->
-    <div
-      v-if="mensajeBorrado"
-      class="flex items-center justify-between gap-4 rounded-xl border border-black/5 bg-white p-4 shadow-sm"
-    >
-      <p class="text-sm text-gray-700">
-        {{ mensajeBorrado }}
-      </p>
-      <button
-        type="button"
-        class="text-gray-400 transition hover:text-gray-700"
-        @click="mensajeBorrado = ''"
-      >
-        ✕
-      </button>
-    </div>
 
     <!-- ENCABEZADO -->
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5">
@@ -204,7 +188,7 @@ async function confirmarEliminacion() {
               <td class="px-6 py-5 text-right">
                 <button
                   type="button"
-                  class="text-xs font-semibold uppercase tracking-wider text-red-600 transition hover:text-red-800"
+                  class="border border-red-200 bg-red-50 text-red-700 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:bg-red-100"
                   @click.stop="pedirConfirmacion(cliente)"
                 >
                   Eliminar
