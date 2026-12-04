@@ -204,6 +204,35 @@ async function desactivarProducto(producto: Producto) {
   }
 }
 
+// ===== ELIMINAR PRODUCTO =====
+
+// Interruptor del modal: guarda el producto en la mira (null = cerrado)
+const productoAEliminar = ref<Producto | null>(null)
+
+function pedirConfirmacionEliminar(producto: Producto) {
+  productoAEliminar.value = producto
+}
+
+async function confirmarEliminacion() {
+  if (!productoAEliminar.value) return
+
+  try {
+    await $fetch(`/api/admin/productos/${productoAEliminar.value.cod_producto}`, {
+      method: 'DELETE'
+    })
+
+    toast.exito('Producto eliminado exitosamente.')
+    productoAEliminar.value = null
+    await cargarProductos()
+  } catch (error: any) {
+    // La API dijo que no (ej: 409 porque tiene pedidos) o pasó algo más
+    toast.error(
+      error?.data?.statusMessage || 'No se pudo eliminar el producto.'
+    )
+    productoAEliminar.value = null
+  }
+}
+
 async function activarProducto(producto: Producto) {
   try {
     await $fetch(`/api/productos/${producto.cod_producto}`, {
@@ -442,6 +471,14 @@ async function activarProducto(producto: Producto) {
                     class="px-3 py-2 text-xs text-green-600 border border-green-200 rounded-lg hover:bg-green-50 transition font-medium"
                   >
                     Activar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="border border-red-200 bg-red-50 text-red-700 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:bg-red-100"
+                    @click.stop="pedirConfirmacionEliminar(producto)"
+                  >
+                    Eliminar
                   </button>
 
                 </div>
@@ -724,6 +761,39 @@ async function activarProducto(producto: Producto) {
 
       </div>
 
+    </div>
+
+    <!-- MODAL: confirmar eliminación -->
+    <div
+      v-if="productoAEliminar"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6"
+      @click.self="productoAEliminar = null"
+    >
+      <div class="w-full max-w-sm bg-white p-8 text-center shadow-xl">
+        <p class="text-sm font-medium text-gray-900">
+          ¿Eliminar el producto {{ productoAEliminar.nom_producto }}?
+        </p>
+        <p class="mt-2 text-xs text-gray-500">
+          Esta acción no se puede deshacer. Solo es posible si el producto
+          no tiene pedidos asociados.
+        </p>
+        <div class="mt-6 flex flex-col gap-3">
+          <button
+            type="button"
+            class="bg-red-600 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-red-800"
+            @click="confirmarEliminacion"
+          >
+            Sí, eliminar
+          </button>
+          <button
+            type="button"
+            class="text-xs text-zinc-400 underline-offset-4 hover:underline"
+            @click="productoAEliminar = null"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
     </div>
 
   </div>
