@@ -151,6 +151,37 @@ const etiquetaEstado: Record<string, string> = {
   cancelado: 'Cancelado'
 }
 
+// ===== EDITAR ABONO (corregir monto y/o estado; los totales se recalculan solos) =====
+const abonoEditando = ref<Abono | null>(null)
+const editandoAbono = ref(false)
+const formularioEdicion = ref({ monto: 0, estado: 0 })
+
+function abrirEdicionAbono(abono: Abono) {
+  abonoEditando.value = abono
+  formularioEdicion.value = { monto: abono.monto, estado: abono.estado }
+}
+
+async function guardarEdicionAbono() {
+  if (!abonoEditando.value) return
+  editandoAbono.value = true
+  try {
+    await $fetch(`/api/admin/pagos/${abonoEditando.value.id}`, {
+      method: 'PATCH',
+      body: {
+        monto: Number(formularioEdicion.value.monto),
+        estado: Number(formularioEdicion.value.estado)
+      }
+    })
+    toast.exito('Abono actualizado.')
+    abonoEditando.value = null
+    await refresh()
+  } catch (error: any) {
+    toast.error(error?.data?.statusMessage || 'No se pudo actualizar el abono.')
+  } finally {
+    editandoAbono.value = false
+  }
+}
+
 // ===== ELIMINAR PEDIDO (solo si no tiene pagos; la API responde 409 si tiene) =====
 const pedidoAEliminar = ref<Pedido | null>(null)
 
@@ -298,7 +329,14 @@ async function confirmarEliminacion() {
                   <span v-else class="inline-flex px-2 py-1 rounded bg-red-50 text-red-700 text-xs font-semibold">Rechazado</span>
                 </td>
                 <td class="px-6 py-4 text-right space-x-2">
-                  <button 
+                  <button
+                    type="button"
+                    @click="abrirEdicionAbono(abono)"
+                    class="text-xs border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:border-[#A08B63] hover:text-black transition font-medium"
+                  >
+                    Editar
+                  </button>
+                  <button
                     v-if="abono.estado === 0"
                     @click="cambiarEstadoAbono(abono.id, 1)"
                     :disabled="cambiandoAbono === abono.id"
@@ -362,6 +400,61 @@ async function confirmarEliminacion() {
         </div>
       </div>
     </template>
+
+    <!-- MODAL: editar abono (monto y estado) -->
+    <div
+      v-if="abonoEditando"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6"
+      @click.self="abonoEditando = null"
+    >
+      <div class="w-full max-w-sm bg-white p-8 shadow-xl">
+        <p class="text-sm font-medium text-gray-900">
+          Editar abono #{{ abonoEditando.id }}
+        </p>
+        <p class="mt-1 text-xs text-gray-500">
+          Corrige el monto o el estado. Los totales se recalculan solos (solo cuentan los aprobados).
+        </p>
+        <form @submit.prevent="guardarEdicionAbono" class="mt-5 space-y-4">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Monto ($)</label>
+            <input
+              v-model.number="formularioEdicion.monto"
+              type="number"
+              min="1"
+              step="1"
+              class="w-full text-sm text-gray-900 border border-gray-300 rounded-md px-3 py-2 outline-none focus:border-[#A08B63]"
+            />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Estado</label>
+            <select
+              v-model.number="formularioEdicion.estado"
+              class="w-full text-sm text-gray-900 border border-gray-300 rounded-md px-3 py-2 outline-none focus:border-[#A08B63] bg-white"
+            >
+              <option :value="0">Pendiente</option>
+              <option :value="1">Aprobado</option>
+              <option :value="2">Rechazado</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-3 pt-2">
+            <button
+              type="submit"
+              :disabled="editandoAbono"
+              class="bg-[#242321] px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-[#343330] disabled:opacity-50"
+            >
+              {{ editandoAbono ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+            <button
+              type="button"
+              class="text-xs text-zinc-400 underline-offset-4 hover:underline"
+              @click="abonoEditando = null"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- MODAL: confirmar eliminación del pedido -->
     <div
