@@ -115,7 +115,7 @@ const guardarCambios = async () => {
 }
 
 const cambiarEstadoAbono = async (idAbono: number, nuevoEstado: number) => {
-  cambiendoAbono.value = idAbono
+  cambiandoAbono.value = idAbono
   try {
     await $fetch(`/api/admin/pagos/${idAbono}`, {
       method: 'PATCH',
@@ -126,7 +126,7 @@ const cambiarEstadoAbono = async (idAbono: number, nuevoEstado: number) => {
   } catch (error) {
     toast.error('Error al actualizar el estado del abono.')
   } finally {
-    cambiendoAbono.value = null
+    cambiandoAbono.value = null
   }
 }
 
@@ -265,7 +265,7 @@ const etiquetaEstado: Record<string, string> = {
                   <button 
                     v-if="abono.estado === 0"
                     @click="cambiarEstadoAbono(abono.id, 1)"
-                    :disabled="cambiendoAbono === abono.id"
+                    :disabled="cambiandoAbono === abono.id"
                     class="text-xs bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded transition font-medium disabled:opacity-50"
                   >
                     Aprobar
@@ -273,7 +273,7 @@ const etiquetaEstado: Record<string, string> = {
                   <button 
                     v-if="abono.estado === 0"
                     @click="cambiarEstadoAbono(abono.id, 2)"
-                    :disabled="cambiendoAbono === abono.id"
+                    :disabled="cambiandoAbono === abono.id"
                     class="text-xs border border-red-200 text-red-600 hover:bg-red-50 px-3 py-1.5 rounded transition font-medium disabled:opacity-50"
                   >
                     Rechazar
