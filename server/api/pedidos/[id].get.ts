@@ -41,7 +41,8 @@ export default defineEventHandler(async (event) => {
   const mapeoEstados: Record<number, string> = {
     0: 'Pendiente',
     1: 'En proceso',
-    2: 'Entregado'
+    2: 'Entregado',
+    3: 'Cancelado'
   }
 
   // REGLA DE NEGOCIO: solo los abonos APROBADOS (estado 1) cuentan como pagado.

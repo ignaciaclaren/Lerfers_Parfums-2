@@ -13,6 +13,36 @@ const { data: pedido, refresh, pending } = await useFetch<any>(`/api/pedidos/${i
 
 // Estados del modal y formulario
 const mostrarModal = ref(false)
+const mostrarModalCancelar = ref(false)
+const cancelando = ref(false)
+
+const clasesEstadoPedido: Record<string, string> = {
+  'Pendiente': 'bg-gray-100 text-gray-700',
+  'En proceso': 'bg-amber-50 text-amber-700',
+  'Entregado': 'bg-green-50 text-green-700',
+  'Cancelado': 'bg-red-50 text-red-700'
+}
+
+// Solo se puede cancelar si el pedido sigue pendiente
+const sePuedeCancelar = computed(() => pedido.value?.estado === 'Pendiente')
+
+async function confirmarCancelacion() {
+  if (!pedido.value) return
+  cancelando.value = true
+  try {
+    await $fetch(`/api/pedidos/${pedido.value.numero}`, {
+      method: 'PATCH',
+      body: { accion: 'cancelar' }
+    })
+    toast.exito('Pedido cancelado.')
+    mostrarModalCancelar.value = false
+    await refresh()
+  } catch (error: any) {
+    toast.error(error?.data?.statusMessage || 'No se pudo cancelar el pedido.')
+  } finally {
+    cancelando.value = false
+  }
+}
 const enviando = ref(false)
 const inputArchivo = ref<HTMLInputElement | null>(null)
 
@@ -106,9 +136,24 @@ const cerrarModal = () => {
           <p class="text-xs uppercase tracking-[0.2em] text-[#A08B63]">Detalle</p>
           <h1 class="text-3xl font-light mt-1 text-gray-900">{{ pedido.numero }}</h1>
         </div>
-        <span class="inline-flex px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-semibold">
-          Estado: {{ pedido.estado }}
-        </span>
+        <div class="flex items-center gap-3">
+          <button
+            v-if="sePuedeCancelar"
+            type="button"
+            class="border border-red-200 bg-red-50 text-red-700 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:bg-red-100"
+            @click="mostrarModalCancelar = true"
+          >
+            Cancelar pedido
+          </button>
+          <span
+            :class="[
+              'inline-flex px-3 py-1 rounded-full text-xs font-semibold',
+              clasesEstadoPedido[pedido.estado] || 'bg-gray-100 text-gray-700'
+            ]"
+          >
+            Estado: {{ pedido.estado }}
+          </span>
+        </div>
       </div>
 
       <!-- RESUMEN FINANCIERO -->
@@ -131,8 +176,8 @@ const cerrarModal = () => {
       <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
         <div class="bg-[#FAF9F6] px-6 py-4 flex justify-between items-center border-b border-gray-200">
           <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-700">Tus Abonos</h3>
-          <button 
-            v-if="pedido.pago.saldo > 0"
+          <button
+            v-if="pedido.pago.saldo > 0 && pedido.estado !== 'Cancelado'"
             @click="mostrarModal = true"
             class="text-xs bg-[#242321] text-white px-4 py-2 rounded-lg hover:bg-black transition font-medium"
           >
@@ -218,6 +263,40 @@ const cerrarModal = () => {
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL: confirmar cancelación del pedido -->
+    <div
+      v-if="mostrarModalCancelar"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6"
+      @click.self="mostrarModalCancelar = false"
+    >
+      <div class="w-full max-w-sm bg-white p-8 text-center shadow-xl">
+        <p class="text-sm font-medium text-gray-900">
+          ¿Cancelar el pedido {{ pedido?.numero }}?
+        </p>
+        <p class="mt-2 text-xs text-gray-500">
+          El pedido quedará cancelado. Si ya tiene abonos aprobados, estos
+          quedan como historial.
+        </p>
+        <div class="mt-6 flex flex-col gap-3">
+          <button
+            type="button"
+            :disabled="cancelando"
+            class="bg-red-600 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-red-800 disabled:opacity-50"
+            @click="confirmarCancelacion"
+          >
+            {{ cancelando ? 'Cancelando...' : 'Sí, cancelar' }}
+          </button>
+          <button
+            type="button"
+            class="text-xs text-zinc-400 underline-offset-4 hover:underline"
+            @click="mostrarModalCancelar = false"
+          >
+            Volver
+          </button>
+        </div>
       </div>
     </div>
   </div>

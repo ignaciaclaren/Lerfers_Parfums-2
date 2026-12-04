@@ -29,12 +29,12 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
 
   // 3. Validación: solo se actualizan los campos que vienen y son válidos
-  const estadosValidos = [0, 1, 2]
+  const estadosValidos = [0, 1, 2, 3]
   const datos: { estado?: number; fechaEstimadaEntrega?: Date | null } = {}
 
   if (body.estado !== undefined) {
     if (!estadosValidos.includes(Number(body.estado))) {
-      throw createError({ statusCode: 400, statusMessage: 'El estado debe ser 0 (pendiente), 1 (en proceso) o 2 (entregado).' })
+      throw createError({ statusCode: 400, statusMessage: 'El estado debe ser 0 (pendiente), 1 (en proceso), 2 (entregado) o 3 (cancelado).' })
     }
     datos.estado = Number(body.estado)
   }

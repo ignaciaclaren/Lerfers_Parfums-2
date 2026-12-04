@@ -17,15 +17,17 @@ interface Pedido {
   rut: string
   telefono: string
   fechaEnvio: string
-  estado: 'pendiente' | 'en proceso' | 'entregado'
+  estado: 'pendiente' | 'en proceso' | 'entregado' | 'cancelado'
   comentario: string | null
   perfumes: string[]
   items: ItemPedido[]
   total: number
 }
 
+const toast = useToast()
+
 // Conexión al endpoint de administrador
-const { data: pedidosData } = await useFetch<Pedido[]>('/api/admin/pedidos', {
+const { data: pedidosData, refresh: recargarPedidos } = await useFetch<Pedido[]>('/api/admin/pedidos', {
   default: () => []
 })
 
@@ -34,13 +36,15 @@ const pedidos = computed(() => pedidosData.value || [])
 const clasesEstado: Record<Pedido['estado'], string> = {
   pendiente: 'bg-gray-100 text-gray-600',
   'en proceso': 'bg-amber-50 text-amber-700',
-  entregado: 'bg-green-50 text-green-700'
+  entregado: 'bg-green-50 text-green-700',
+  cancelado: 'bg-red-50 text-red-700'
 }
 
 const etiquetaEstado: Record<Pedido['estado'], string> = {
   pendiente: 'Pendiente',
   'en proceso': 'En proceso',
-  entregado: 'Entregado'
+  entregado: 'Entregado',
+  cancelado: 'Cancelado'
 }
 
 const busqueda = ref('')
@@ -65,6 +69,33 @@ const router = useRouter()
 // La fila abre el DETALLE del pedido (donde están los abonos con Aprobar/Rechazar)
 function irADetalle(pedido: Pedido) {
   router.push(`/admin/pedidos/${pedido.numero}`)
+}
+
+// ===== ELIMINAR PEDIDO (solo si no tiene pagos; la API responde 409 si tiene) =====
+const pedidoAEliminar = ref<Pedido | null>(null)
+
+function pedirConfirmacionEliminar(pedido: Pedido) {
+  pedidoAEliminar.value = pedido
+}
+
+async function confirmarEliminacion() {
+  if (!pedidoAEliminar.value) return
+
+  try {
+    await $fetch(`/api/admin/pedidos/${pedidoAEliminar.value.numero}`, {
+      method: 'DELETE'
+    })
+
+    toast.exito('Pedido eliminado exitosamente.')
+    pedidoAEliminar.value = null
+    await recargarPedidos()
+  } catch (error: any) {
+    // La API dijo que no (ej: 409 porque tiene pagos) o pasó algo más
+    toast.error(
+      error?.data?.statusMessage || 'No se pudo eliminar el pedido.'
+    )
+    pedidoAEliminar.value = null
+  }
 }
 </script>
 
@@ -184,6 +215,7 @@ function irADetalle(pedido: Pedido) {
               <th class="px-6 py-4">Fecha de envío</th>
               <th class="px-6 py-4">Estado</th>
               <th class="px-6 py-4">Total</th>
+              <th class="px-6 py-4 text-right">Acciones</th>
 
             </tr>
 
@@ -245,12 +277,22 @@ function irADetalle(pedido: Pedido) {
                 ${{ pedido.total.toLocaleString('es-CL') }}
               </td>
 
+              <td class="px-6 py-5 text-right">
+                <button
+                  type="button"
+                  class="border border-red-200 bg-red-50 text-red-700 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:bg-red-100"
+                  @click.stop="pedirConfirmacionEliminar(pedido)"
+                >
+                  Eliminar
+                </button>
+              </td>
+
             </tr>
 
             <tr v-if="pedidosFiltrados.length === 0">
 
               <td
-                colspan="6"
+                colspan="7"
                 class="px-6 py-12 text-center text-gray-500"
               >
                 No se encontraron pedidos.
@@ -266,6 +308,38 @@ function irADetalle(pedido: Pedido) {
 
     </div>
 
+    <!-- MODAL: confirmar eliminación del pedido -->
+    <div
+      v-if="pedidoAEliminar"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6"
+      @click.self="pedidoAEliminar = null"
+    >
+      <div class="w-full max-w-sm bg-white p-8 text-center shadow-xl">
+        <p class="text-sm font-medium text-gray-900">
+          ¿Eliminar el pedido {{ pedidoAEliminar.numero }}?
+        </p>
+        <p class="mt-2 text-xs text-gray-500">
+          Esta acción no se puede deshacer. Solo es posible si el pedido
+          no tiene pagos registrados.
+        </p>
+        <div class="mt-6 flex flex-col gap-3">
+          <button
+            type="button"
+            class="bg-red-600 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-red-800"
+            @click="confirmarEliminacion"
+          >
+            Sí, eliminar
+          </button>
+          <button
+            type="button"
+            class="text-xs text-zinc-400 underline-offset-4 hover:underline"
+            @click="pedidoAEliminar = null"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
 
   </div>
 

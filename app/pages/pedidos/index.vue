@@ -3,7 +3,7 @@ interface Pedido {
   numero: string
   fechaRealizado: string
   fechaEntrega: string
-  estado: 'pendiente' | 'en proceso' | 'entregado'
+  estado: 'pendiente' | 'en proceso' | 'entregado' | 'cancelado'
   total: number
   pagado: number
   saldo: number
@@ -22,13 +22,15 @@ const { data: pedidos, pending } = await useFetch<Pedido[]>('/api/pedidos', {
 const clasesEstado: Record<Pedido['estado'], string> = {
   pendiente: 'bg-zinc-100 text-zinc-600',
   'en proceso': 'bg-amber-50 text-amber-700',
-  entregado: 'bg-green-50 text-green-700'
+  entregado: 'bg-green-50 text-green-700',
+  cancelado: 'bg-red-50 text-red-700'
 }
 
 const etiquetaEstado: Record<Pedido['estado'], string> = {
   pendiente: 'Pendiente',
   'en proceso': 'En proceso',
-  entregado: 'Entregado'
+  entregado: 'Entregado',
+  cancelado: 'Cancelado'
 }
 </script>
 

@@ -43,10 +43,11 @@ export default defineEventHandler(async (event) => {
     }
   })
 
-  const mapeoEstados: Record<number, 'pendiente' | 'en proceso' | 'entregado'> = {
+  const mapeoEstados: Record<number, 'pendiente' | 'en proceso' | 'entregado' | 'cancelado'> = {
     0: 'pendiente',
     1: 'en proceso',
-    2: 'entregado'
+    2: 'entregado',
+    3: 'cancelado'
   }
 
   return pedidosDb.map(pedido => ({

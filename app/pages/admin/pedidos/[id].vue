@@ -27,7 +27,7 @@ interface Pedido {
   telefono: string
   fechaEnvio: string
   fechaEnvioFormateada: string
-  estado: 'pendiente' | 'en proceso' | 'entregado'
+  estado: 'pendiente' | 'en proceso' | 'entregado' | 'cancelado'
   comentario: string | null
   items: ItemPedido[]
   pago: {
@@ -41,11 +41,12 @@ interface Pedido {
 const toast = useToast()
 
 const route = useRoute()
+const router = useRouter()
 const idParam = route.params.id
 
 const { data: detalleData, refresh } = await useFetch(`/api/pedidos/${idParam}`)
 
-const estadoEditable = ref<'pendiente' | 'en proceso' | 'entregado'>('pendiente')
+const estadoEditable = ref<'pendiente' | 'en proceso' | 'entregado' | 'cancelado'>('pendiente')
 const fechaEditable = ref('')
 const guardando = ref(false)
 const cambiandoAbono = ref<number | null>(null)
@@ -66,7 +67,7 @@ const pedido = computed<Pedido | null>(() => {
     telefono: detalleData.value.telefono,
     fechaEnvio: fechaInput,
     fechaEnvioFormateada: detalleData.value.fechaEntregaRaw,
-    estado: detalleData.value.estado.toLowerCase() as 'pendiente' | 'en proceso' | 'entregado',
+    estado: detalleData.value.estado.toLowerCase() as 'pendiente' | 'en proceso' | 'entregado' | 'cancelado',
     comentario: detalleData.value.comentario || null,
     items: detalleData.value.productos.map((p: any) => ({
       nombre: p.nombre,
@@ -93,7 +94,8 @@ const guardarCambios = async () => {
   const mapeoEstadosReverse: Record<string, number> = {
     'pendiente': 0,
     'en proceso': 1,
-    'entregado': 2
+    'entregado': 2,
+    'cancelado': 3
   }
 
   try {
@@ -138,13 +140,37 @@ const hayCambios = computed(() => {
 const clasesEstado: Record<string, string> = {
   pendiente: 'bg-gray-100 text-gray-600',
   'en proceso': 'bg-amber-50 text-amber-700',
-  entregado: 'bg-green-50 text-green-700'
+  entregado: 'bg-green-50 text-green-700',
+  cancelado: 'bg-red-50 text-red-700'
 }
 
 const etiquetaEstado: Record<string, string> = {
   pendiente: 'Pendiente',
   'en proceso': 'En proceso',
-  entregado: 'Entregado'
+  entregado: 'Entregado',
+  cancelado: 'Cancelado'
+}
+
+// ===== ELIMINAR PEDIDO (solo si no tiene pagos; la API responde 409 si tiene) =====
+const pedidoAEliminar = ref<Pedido | null>(null)
+
+async function confirmarEliminacion() {
+  if (!pedidoAEliminar.value) return
+
+  try {
+    await $fetch(`/api/admin/pedidos/PED-${pedidoAEliminar.value.id}`, {
+      method: 'DELETE'
+    })
+
+    toast.exito('Pedido eliminado exitosamente.')
+    pedidoAEliminar.value = null
+    router.push('/admin/pedidos')
+  } catch (error: any) {
+    toast.error(
+      error?.data?.statusMessage || 'No se pudo eliminar el pedido.'
+    )
+    pedidoAEliminar.value = null
+  }
 }
 </script>
 
@@ -164,9 +190,18 @@ const etiquetaEstado: Record<string, string> = {
           <h2 class="text-3xl font-light mt-2 text-gray-900">Pedido #{{ pedido.numero }}</h2>
           <p class="text-gray-600 mt-2">Detalle del pedido de {{ pedido.cliente }}.</p>
         </div>
-        <span :class="['inline-flex px-3 py-1 rounded-full text-xs font-semibold', clasesEstado[pedido.estado]]">
-          {{ etiquetaEstado[pedido.estado] }}
-        </span>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            class="border border-red-200 bg-red-50 text-red-700 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:bg-red-100"
+            @click="pedidoAEliminar = pedido"
+          >
+            Eliminar pedido
+          </button>
+          <span :class="['inline-flex px-3 py-1 rounded-full text-xs font-semibold', clasesEstado[pedido.estado]]">
+            {{ etiquetaEstado[pedido.estado] }}
+          </span>
+        </div>
       </div>
 
       <div class="grid gap-6 md:grid-cols-2">
@@ -220,6 +255,7 @@ const etiquetaEstado: Record<string, string> = {
                 <option value="pendiente">Pendiente</option>
                 <option value="en proceso">En proceso</option>
                 <option value="entregado">Entregado</option>
+                <option value="cancelado">Cancelado</option>
               </select>
             </div>
           </div>
@@ -326,5 +362,38 @@ const etiquetaEstado: Record<string, string> = {
         </div>
       </div>
     </template>
+
+    <!-- MODAL: confirmar eliminación del pedido -->
+    <div
+      v-if="pedidoAEliminar"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6"
+      @click.self="pedidoAEliminar = null"
+    >
+      <div class="w-full max-w-sm bg-white p-8 text-center shadow-xl">
+        <p class="text-sm font-medium text-gray-900">
+          ¿Eliminar el pedido #{{ pedidoAEliminar.numero }}?
+        </p>
+        <p class="mt-2 text-xs text-gray-500">
+          Esta acción no se puede deshacer. Solo es posible si el pedido
+          no tiene pagos registrados.
+        </p>
+        <div class="mt-6 flex flex-col gap-3">
+          <button
+            type="button"
+            class="bg-red-600 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-red-800"
+            @click="confirmarEliminacion"
+          >
+            Sí, eliminar
+          </button>
+          <button
+            type="button"
+            class="text-xs text-zinc-400 underline-offset-4 hover:underline"
+            @click="pedidoAEliminar = null"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
