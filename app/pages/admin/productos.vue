@@ -643,19 +643,6 @@ async function activarProducto(producto: Producto) {
                 </label>
 
 
-                <label class="flex items-center gap-2 cursor-pointer">
-
-                  <input
-                    type="radio"
-                    v-model="formulario.sexo"
-                    value="Unisex"
-                    class="text-[#A08B63] focus:ring-[#A08B63]"
-                  />
-
-                  <span class="text-sm text-gray-700">Unisex</span>
-
-                </label>
-
               </div>
 
             </div>

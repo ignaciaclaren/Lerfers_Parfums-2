@@ -52,7 +52,7 @@ defineProps<{
         <span
           v-for="categoria in categorias"
           :key="categoria"
-          class="text-[10px] uppercase tracking-[0.12em] text-[#8A847C]"
+          class="text-[11px] uppercase tracking-[0.12em] text-[#8A847C]"
         >
           {{ categoria }}
         </span>
